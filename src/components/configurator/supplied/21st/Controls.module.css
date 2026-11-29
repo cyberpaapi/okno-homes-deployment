@@ -1,5 +1,5 @@
 .expandable { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: #1c1c1c; }
-.expandButton { display: flex; align-items: center; flex: 0 0 auto; justify-content: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 9px; color: #b8b8b8; background: transparent; font: 500 var(--type-size-caption, var(--okno-button))/1 "Geist OKNO", Arial, sans-serif; cursor: pointer; transition: background .18s, color .18s;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.expandButton { display: flex; align-items: center; flex: 0 0 auto; justify-content: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 9px; color: #b8b8b8; background: transparent; font: 500 var(--type-size-caption, var(--okno-button))/1 "Geist OKNO", Arial, sans-serif; cursor: pointer; transition: background .18s, color .18s;  font-family: var(--cabin-ui-font, "Manrope OKNO", Arial, sans-serif) !important; letter-spacing: 0;}
 .expandButton:hover { background: #292929; color: #ffffff; }
 .expandButton[data-selected="true"] { background: #3b3b3b; color: #ffffff; }
 .expandLabel { overflow: hidden; white-space: nowrap; text-transform: capitalize; }
@@ -9,9 +9,9 @@
 .dockItem { position: relative; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; height: 44px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
 .dockIcon { display: block; max-width: calc(100% - 8px); height: 32px; border-radius: 6px; background-position: center; background-size: cover; }
 .dockItem[data-selected="true"] { background: #3b3b3b; }
-.dockLabel { position: absolute; z-index: 30; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); padding: 7px 10px; border-radius: 6px; color: #ffffff; background: #3b3b3b; font-size: var(--type-size-caption, var(--okno-label)); white-space: nowrap; pointer-events: none;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.dockLabel { position: absolute; z-index: 30; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); padding: 7px 10px; border-radius: 6px; color: #ffffff; background: #3b3b3b; font-size: var(--type-size-caption, var(--okno-label)); white-space: nowrap; pointer-events: none;  font-family: var(--cabin-ui-font, "Manrope OKNO", Arial, sans-serif) !important; letter-spacing: 0;}
 .dockCheck { position: absolute; right: 7px; bottom: 7px; color: white; background: #3b3b3b; border-radius: 50%; }
-@media (max-width: 760px) { .expandable { width: max-content; } .expandButton { min-width: 40px; min-height: 40px; } .dock { gap: 0; padding: 2px; } .dockItem { height: 40px; } .dockLabel { font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;} }
+@media (max-width: 760px) { .expandable { width: max-content; } .expandButton { min-width: 40px; min-height: 40px; } .dock { gap: 0; padding: 2px; } .dockItem { height: 40px; } .dockLabel { font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font, "Manrope OKNO", Arial, sans-serif) !important; letter-spacing: 0;} }
 @media (prefers-reduced-motion: reduce) { .expandable *, .dock * { transition: none; } }
 
 /* Touch phones from 360px: restore the source's 44px controls (see Configurator). */
