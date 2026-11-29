@@ -7,7 +7,7 @@ import { useSiteCollection } from '@/lib/useSiteContent';
 import { resolveConfigurator, type ConfiguratorSettings } from '@/lib/configuratorSettings';
 import { signatureAsset } from '@/data/configurator/signatureAssets';
 import styles from './ModelConfigurator.module.css';
-import { catalogueBase, pricingCollection, validRupees } from '@/lib/configuratorPricing';
+import { catalogueBase, pricingCollection, validRupees, withIllustrativePrices } from '@/lib/configuratorPricing';
 
 const SuppliedConfigurator = dynamic(() => import('../supplied/SuppliedConfigurator'), { ssr: false });
 
@@ -27,5 +27,5 @@ export default function ModelConfigurator({ slug, roster, initialPrices = [], in
     identity: 'House preview. Individual plan layouts may differ.',
   } : model?.fields.configuratorMode === 'legacy' ? signatureAsset(slug) : undefined, [settings, slug, model?.fields.configuratorMode]);
   if (!asset) return <main className={styles.unavailable}><h1>{model?.fields.name || 'House'} configurator</h1><p>The 3D model is not available yet.</p><a href="/models/signature">Back to models</a></main>;
-  return <SuppliedConfigurator asset={asset} settings={settings ?? undefined} pricing={{ base, rates }} variant={variant} />;
+  return <SuppliedConfigurator asset={asset} settings={settings ?? undefined} pricing={withIllustrativePrices({ base, rates })} variant={variant} />;
 }
