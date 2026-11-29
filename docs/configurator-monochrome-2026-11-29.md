@@ -14,3 +14,8 @@ Release destination is the existing CodeAcc2007 Render Free review service, `okn
 ## Functional typography — 30 November 2026
 
 Owner OKNO-089 requests a sans face for material names, controls and the Download PDF action, with clearer hierarchy/alignment. The viewer now reuses the existing self-hosted Manrope used by public buttons. The house title retains its brand face; material/category labels, finish prices, total, supporting copy and export action use the scoped UI face. Card copy/prices align within each row, panel headings share list insets, and the export label/dot align vertically. Existing full-colour materials, black backgrounds, pricing and controls remain intact. No new font or shared-site typography change is introduced. This concerns the download button; the PDF document layout is unchanged.
+
+
+## Black ground and localized halo — 30 November 2026
+
+Owner OKNO-090 requests black ground with a small soft halo at the house base. The customer viewer uses an unlit black ground so studio lighting cannot turn the entire floor gray. A low-opacity neutral gradient lies on the ground and scales to each house footprint with a one-metre fade margin. It adds no house light or material tint. Original house materials, lighting, Manrope controls and pricing remain unchanged; admin mapping retains its existing floor. The halo is generated locally as a small canvas texture and disposed with the scene, with no new external image or asset.
