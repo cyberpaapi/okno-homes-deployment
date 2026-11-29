@@ -1,8 +1,8 @@
-# Monochrome configurator and sample prices — 29 November 2026
+# Black configurator background and sample prices — corrected 30 November 2026
 
 The owner explicitly requested and authorized configurator changes, checks and deployment. This supersedes earlier configurator freezes for this scope.
 
-The customer viewer renders house surfaces in black with neutral studio lighting. It retains original geometry, mappings, finish textures/relief, transparent glazing, orbit and camera presets. Source materials remain intact for the admin mapping preview and export. Material cards and controls use a scoped black/charcoal/white palette. Day/night controls are removed. A single hide/show finishes action sits beside the camera views; hiding retains selections.
+The owner clarified on 30 November that only the background should be black. The earlier black house shader and desaturated material samples were rejected and removed. The customer viewer uses the original house materials, lighting and finish colours, with the existing black studio background/floor and dark panel backgrounds. Material thumbnails and PDF samples retain their original colours. Geometry, mappings, texture relief, glazing, orbit and camera presets are unchanged. Day/night controls remain removed. A single hide/show finishes action sits beside the camera views; hiding retains selections.
 
 Missing finish prices now receive illustrative whole-INR adjustments per component: roof starts at ₹45,000, exterior wall ₹35,000, floor ₹25,000, ceiling ₹18,000 and interior wall ₹22,000. Each finish adds ₹1,500 times its register position minus one to that component starting amount. These are demonstration amounts requested by the owner, not approved commercial prices. The viewer and selection PDF disclose this. Existing catalogue/plan base amounts are used; a house without a numeric base uses a clearly illustrative ₹25,00,000. Selecting a finish replaces the previous adjustment for that component; repeated clicks do not accumulate. Different components add independently.
 
