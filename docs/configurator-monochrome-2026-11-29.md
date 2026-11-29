@@ -9,3 +9,8 @@ Missing finish prices now receive illustrative whole-INR adjustments per compone
 Published admin schedules override every illustrative fallback, including zero (included) and explicit blank (on request). Material availability remains controlled by the existing per-house assignments. No stored content or live CMS data is written. Admin durability remains deferred as previously agreed. No new component/library/assets were introduced; UI retains the documented 21st.dev controls and SubtleAction adaptations.
 
 Release destination is the existing CodeAcc2007 Render Free review service, `okno-homes-finishing-review-fk6g`, branch `codex/finishing-2026-11-24`. Unfinished Hospitality changes are preserved in the other working checkout and excluded here. External harness OKNO-088 records source identities, tests and deployment/browser evidence. Desktop Chromium responsive checks do not certify physical phones.
+
+
+## Functional typography — 30 November 2026
+
+Owner OKNO-089 requests a sans face for material names, controls and the Download PDF action, with clearer hierarchy/alignment. The viewer now reuses the existing self-hosted Manrope used by public buttons. The house title retains its brand face; material/category labels, finish prices, total, supporting copy and export action use the scoped UI face. Card copy/prices align within each row, panel headings share list insets, and the export label/dot align vertically. Existing full-colour materials, black backgrounds, pricing and controls remain intact. No new font or shared-site typography change is introduced. This concerns the download button; the PDF document layout is unchanged.
