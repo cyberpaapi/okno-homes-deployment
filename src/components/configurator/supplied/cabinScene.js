@@ -147,13 +147,58 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
     scene.add(cabin);
     // A continuous black studio floor gives the support geometry a real contact plane.
     // Grounding uses the precise house vertices below, never an arbitrary visual offset.
-    const groundMaterial = new THREE.MeshStandardMaterial({ color: "#030303", roughness: .92, metalness: 0 });
+    // A lit near-black material still turns gray under the house's studio lights.
+    // Keep this treatment in the customer viewer; admin mapping retains its floor.
+    const groundMaterial = layoutRoot
+        ? new THREE.MeshBasicMaterial({ color: "#000000", toneMapped: false })
+        : new THREE.MeshStandardMaterial({ color: "#030303", roughness: .92, metalness: 0 });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000), groundMaterial);
     ground.name = "Black studio floor";
     ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
+    ground.receiveShadow = !layoutRoot;
     scene.add(ground);
+    let groundGlow = null, groundGlowTexture = null, groundGlowContext = null;
+    if (layoutRoot) {
+        const halo = document.createElement("canvas");
+        halo.width = halo.height = 256;
+        const context = halo.getContext("2d");
+        if (context) {
+            groundGlowContext = context;
+            groundGlowTexture = new THREE.CanvasTexture(halo);
+            groundGlowTexture.colorSpace = THREE.SRGBColorSpace;
+            groundGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+                map: groundGlowTexture, transparent: true, depthWrite: false, toneMapped: false,
+                polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+            }));
+            groundGlow.name = "Soft house ground halo";
+            groundGlow.rotation.x = -Math.PI / 2;
+            scene.add(groundGlow);
+        }
+    }
+    const fitGroundGlow = model => {
+        if (!groundGlow) return;
+        const bounds = houseBounds(model);
+        if (bounds.isEmpty()) return;
+        const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
+        groundGlow.position.set(center.x, .003, center.z);
+        // Fade over one metre around the footprint, including rectangular corners.
+        // A radial ellipse hides too much of the glow beneath long house models.
+        const width = Math.max(size.x + 2, 2), depth = Math.max(size.z + 2, 2);
+        groundGlow.scale.set(width, depth, 1);
+        const pixels = groundGlowContext.createImageData(256, 256);
+        for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+            const dx = Math.max(Math.abs(((x + .5) / 256 - .5) * width) - size.x / 2, 0);
+            const dz = Math.max(Math.abs(((y + .5) / 256 - .5) * depth) - size.z / 2, 0);
+            const fade = 1 - Math.min(1, Math.hypot(dx, dz));
+            const index = (y * 256 + x) * 4;
+            pixels.data[index] = pixels.data[index + 1] = pixels.data[index + 2] = 255;
+            pixels.data[index + 3] = Math.round(255 * .045 * fade * fade * (3 - 2 * fade));
+        }
+        groundGlowContext.putImageData(pixels, 0, 0);
+        groundGlowTexture.needsUpdate = true;
+    };
     cabin.position.y = -houseBounds(cabin).min.y;
+    fitGroundGlow(cabin);
     const hemi = new THREE.HemisphereLight("#eaf3ff", "#77725e", 1.25), sun = new THREE.DirectionalLight("#fff2d2", 4.4), fill = new THREE.DirectionalLight("#bfd8ff", .82);
     sun.position.set(-8, 13, 7);
     sun.castShadow = true;
@@ -388,6 +433,7 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
         importStage.scale.setScalar(scale);
         importStage.position.copy(customerModel ? placement.position : new THREE.Vector3(-center.x * scale, -groundY * scale, -center.z * scale));
         importStage.updateMatrixWorld(true);
+        fitGroundGlow(imported);
         controls.minDistance = 2.2;
         controls.maxDistance = Math.max(35, size.length() * scale * 4);
         camera.far = Math.max(250, size.length() * scale * 10);
@@ -811,6 +857,7 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
                 o.geometry.dispose();
                 (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose());
             } });
+            groundGlowTexture?.dispose();
             cache.forEach(t => t.dispose());
             envTarget.dispose();
             sun.shadow.dispose();
