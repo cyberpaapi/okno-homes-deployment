@@ -1,4 +1,5 @@
 .configurator {
+  --cabin-ui-font: "Manrope OKNO", "OKNO Rupee", Arial, sans-serif;
   --cabin-ink: #f5f5f5;
   --cabin-muted: #b8b8b8;
   --cabin-paper: #111111;
@@ -11,61 +12,61 @@
   overflow: hidden;
   background: #000;
   color: var(--cabin-ink);
-  font-family: var(--type-font-body, var(--okno-font-body)), sans-serif;
+  font-family: var(--cabin-ui-font) !important;
 }
 .configurator:global(.okno-cabin) :global(.environment), .configurator:global(.okno-cabin) :global(.vignette) { inset: 92px 0 0; }
 .configurator:global(.okno-cabin) :global(.stage) { inset: 92px 0 0; }
 .configurator:global(.okno-cabin)[data-finishes-open="false"] :global(.stage) { right: 0; }
 .siteHeader { position: absolute; z-index: 50; inset: 0 0 auto; height: 92px; background: #000000; }
 .modelIntro { position: absolute; z-index: 5; top: 112px; left: 28px; width: 260px; padding: 16px 18px; background: var(--cabin-paper); border-radius: 12px; }
-.backLink { display: inline-flex; align-items: center; gap: 7px; min-height: 24px; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-button)); text-decoration: none;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.backLink { display: inline-flex; align-items: center; gap: 7px; min-height: 24px; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-button)); text-decoration: none;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .backLink:hover { color: var(--cabin-ink); }
 .modelIntro h1 { margin: 12px 0 8px; font-size: var(--type-size-subheading, var(--okno-hero)); font-weight: 500;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
-.modelIntro > p { margin: 0; max-width: 28ch; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.55;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
-.modelDetails { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cabin-line); font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--type-font-body, var(--okno-font-body)) !important; font-weight: 400 !important;}
+.modelIntro > p { margin: 0; max-width: 28ch; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.55;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
+.modelDetails { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cabin-line); font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--cabin-ui-font) !important; font-weight: 400 !important;}
 .modelDetails summary, .interiorNote summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; min-height: 24px; }
 .modelDetails summary::-webkit-details-marker, .interiorNote summary::-webkit-details-marker { display: none; }
-.modelDetails p { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-spec)); line-height: 1.55; margin: 10px 0;  font-family: var(--type-font-body, var(--okno-font-body)) !important; font-weight: 400 !important;}
+.modelDetails p { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-spec)); line-height: 1.55; margin: 10px 0;  font-family: var(--cabin-ui-font) !important; font-weight: 400 !important;}
 .modelDetails dl { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
-.modelDetails dt { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--type-font-body, var(--okno-font-body)) !important; font-weight: 400 !important;}
-.modelDetails dd { margin: 4px 0 0; font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--type-font-body, var(--okno-font-body)) !important; font-weight: 400 !important;}
+.modelDetails dt { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--cabin-ui-font) !important; font-weight: 400 !important;}
+.modelDetails dd { margin: 4px 0 0; font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--cabin-ui-font) !important; font-weight: 400 !important;}
 .finishPanel { position: absolute; z-index: 10; top: 112px; right: 28px; bottom: 114px; display: flex; flex-direction: column; width: 328px; border-radius: 12px; background: var(--cabin-paper); overflow: hidden; }
-.panelTitle { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px 20px; }
-.panelTitle h2 { margin: 0; font-size: var(--type-size-subheading, var(--okno-card)); font-weight: 500;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
+.panelTitle { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px; }
+.panelTitle h2 { margin: 0; font-size: var(--type-size-subheading, var(--okno-card)); font-weight: 500;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0; line-height: 1.15; font-style: normal;}
 .applicationControls { flex: 0 0 auto; padding: 4px 12px 12px; border-bottom: 1px solid var(--cabin-line); }
 .applicationControls > div { justify-content: center; padding: 3px 0; gap: 0; }
 .applicationControls button { flex: 1 1 0; min-width: 44px; min-height: 44px; }
 .applicationControls button span { display: none; }
-.applicationControls button span { font-size: var(--type-size-caption, var(--okno-button));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.applicationControls button span { font-size: var(--type-size-caption, var(--okno-button));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .finishList { flex: 1; min-height: 0; overflow: auto; padding: 16px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #888888 transparent; }
 .sectionTitle { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 14px; }
-.sectionTitle h3 { margin: 0; font-size: var(--type-size-caption, var(--okno-card)); font-weight: 500;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
-.sectionTitle > span { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.sectionTitle h3 { margin: 0; font-size: var(--type-size-caption, var(--okno-card)); font-weight: 500;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0; line-height: 1.15; font-style: normal;}
+.sectionTitle > span { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .swatch { display: flex; flex-direction: column; min-width: 0; border: 0; padding: 0; text-align: left; color: var(--cabin-ink); background: transparent; cursor: pointer; }
 .swatchImage { position: relative; display: block; width: 100%; height: 68px; border-radius: 7px; background-position: center; background-size: cover; transition: box-shadow .18s; }
 .swatch:hover .swatchImage { box-shadow: inset 0 0 0 2px #ffffff; }
 .swatch[data-selected="true"] .swatchImage { box-shadow: inset 0 0 0 2px #e5e5e5; }
 .swatchImage svg { position: absolute; right: 6px; bottom: 6px; width: 23px; height: 23px; padding: 5px; background: #f5f5f5; color: #111; border-radius: 50%; }
-.swatchCopy { display: flex; flex-direction: column; gap: 3px; padding: 7px 1px 2px; }
-.swatchCopy b { font-size: var(--type-size-caption, var(--okno-label)); font-weight: 500; line-height: 1.3;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
-.swatchCopy small { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.45;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.swatchCopy { display: flex; flex: 1; flex-direction: column; gap: 3px; padding: 8px 0 2px; }
+.swatchCopy b { font-size: var(--type-size-caption, var(--okno-label)); font-weight: 500; line-height: 1.3;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
+.swatchCopy small { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.45;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .swatch:disabled { opacity: .55; cursor: wait; }
-/* Full sentences use Govandi (supplied typography rule). */
-.interiorNote { margin: -4px 0 8px; padding: 0 0 6px; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.5;  font-family: var(--type-font-body, var(--okno-font-body)) !important; letter-spacing: 0;}
+/* Functional viewer copy uses the same sans as public actions. */
+.interiorNote { margin: -4px 0 8px; padding: 0 0 6px; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.5;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .interiorNote p { margin: 6px 0; }
 .interiorNote span { display: block; margin: 4px 0; color: var(--cabin-ink); }
-.selectedFinish { flex: 0 0 auto; margin: 0; padding: 12px 16px; border-top: 1px solid var(--cabin-line); color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.5;  font-family: var(--type-font-body, var(--okno-font-body)) !important; letter-spacing: 0;}
+.selectedFinish { flex: 0 0 auto; margin: 0; padding: 12px 16px; border-top: 1px solid var(--cabin-line); color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.5;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .viewerControls { position: absolute; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; bottom: 30px; left: 28px; right: 28px; max-width: 1000px; margin: auto; padding: 8px; border-radius: 14px; background: var(--cabin-paper); box-shadow: 0 14px 38px #00000066; }
 .cameraControls { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .cameraControls { flex: 1 1 auto; justify-content: center; }
-.toggleButton { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border: 0; padding: 0 12px; border-radius: 9px; background: transparent; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-button)); cursor: pointer;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.toggleButton { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border: 0; padding: 0 12px; border-radius: 9px; background: transparent; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-button)); cursor: pointer;  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .toggleButton[aria-pressed="true"] { background: #3b3b3b; color: #ffffff; }
 .toggleButton:hover, .iconButton:hover { background: #292929; color: #ffffff; }
 .toggleButton[aria-pressed="true"]:hover { background: #4b4b4b; color: #ffffff; }
 .iconButton { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 9px; color: var(--cabin-muted); background: transparent; cursor: pointer; }
-.gestureHint { position: absolute; z-index: 5; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; color: #b8b8b8; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
-.loader, .error { position: absolute; z-index: 25; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 20px; border-radius: 12px; background: var(--cabin-paper); color: var(--cabin-ink); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.gestureHint { position: absolute; z-index: 5; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; color: #b8b8b8; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
+.loader, .error { position: absolute; z-index: 25; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 20px; border-radius: 12px; background: var(--cabin-paper); color: var(--cabin-ink); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 .error { max-width: min(440px, 80vw); line-height: 1.5; }
 .skipLink { position: absolute; z-index: 120; top: 6px; left: 16px; padding: 10px 14px; background: var(--cabin-paper); color: var(--cabin-ink); transform: translateY(-150%); }
 .skipLink:focus { transform: none; }
@@ -88,24 +89,24 @@
   .configurator:global(.okno-cabin) :global(.stage) { top: 74px; }
   .modelIntro { top: 86px; left: 14px; width: 188px; padding: 10px 12px; }
   .modelIntro h1 { margin: 7px 0 5px; font-size: var(--type-size-subheading, var(--okno-hero));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
-  .modelIntro > p { font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
-  .modelDetails { margin-top: 8px; padding-top: 5px; font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--type-font-body, var(--okno-font-body)) !important; font-weight: 400 !important;}
+  .modelIntro > p { font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
+  .modelDetails { margin-top: 8px; padding-top: 5px; font-size: var(--type-size-caption, var(--okno-spec));  font-family: var(--cabin-ui-font) !important; font-weight: 400 !important;}
   .modelDetails summary { min-height: 20px; }
   .finishPanel { top: auto; left: 12px; right: 12px; bottom: 136px; width: auto; height: min(34dvh, 286px); }
   .panelTitle { padding: 6px 10px 0 14px; }
-  .panelTitle h2 { font-size: var(--type-size-subheading, var(--okno-card));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
+  .panelTitle h2 { font-size: var(--type-size-subheading, var(--okno-card));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0; line-height: 1.15; font-style: normal;}
   .panelTitle .iconButton { width: 34px; height: 30px; }
   .applicationControls { padding: 4px 10px 7px; }
   .applicationControls > div { width: 100%; }
   .finishList { padding: 10px 12px; }
   .sectionTitle { margin-bottom: 8px; }
-  .sectionTitle h3 { font-size: var(--type-size-caption, var(--okno-card));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
+  .sectionTitle h3 { font-size: var(--type-size-caption, var(--okno-card));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0; line-height: 1.15; font-style: normal;}
   .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .swatchImage { height: 58px; }
-  .selectedFinish { padding: 7px 12px; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-body, var(--okno-font-body)) !important; letter-spacing: 0;}
+  .selectedFinish { padding: 7px 12px; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
   .viewerControls { left: 12px; right: 12px; bottom: 16px; flex-direction: column; gap: 5px; padding: 6px; }
   .cameraControls { width: 100%; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
-  .gestureHint { bottom: 2px; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+  .gestureHint { bottom: 2px; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--cabin-ui-font) !important; letter-spacing: 0;}
 }
 @media (max-height: 600px) and (min-width: 761px) {
   .configurator { min-height: 390px; }
@@ -129,7 +130,7 @@
 @media (max-height: 600px) {
   .configurator { min-height: 0; }
   .panelTitle { padding: 4px 8px 0 12px; }
-  .panelTitle h2 { font-size: var(--okno-card);  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
+  .panelTitle h2 { font-size: var(--okno-card);  font-family: var(--cabin-ui-font) !important; letter-spacing: 0; line-height: 1.15; font-style: normal;}
   .panelTitle .iconButton { height: 28px; }
   .applicationControls { padding: 2px 8px 4px; }
   .applicationControls button { min-height: 32px; }
@@ -161,10 +162,10 @@
 .configurator .modelIntro h1 { font-size: clamp(28px, 3vw, 40px); overflow-wrap: anywhere; }
 .modelIntro .pdfAction { width: 100%; min-width: 0; padding: 10px 12px; margin-top: 10px; font-size: 13px; white-space: normal; text-align: left; }
 .modelIntro .pdfAction span { white-space: normal; }
-.sectionTitle h3 { font-size: 18px; }
-.sectionTitle > span { font-size: 13px; }
-.swatchCopy b { font-size: 13px; }
-.swatchCopy small { font-size: 13px; }
+.sectionTitle h3 { font-size: 15px; font-weight: 600; line-height: 22px; }
+.sectionTitle > span { font-size: 13px; font-weight: 400; line-height: 20px; white-space: nowrap; }
+.swatchCopy b { font-size: 14px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+.swatchCopy small { font-size: 13px; line-height: 18px; }
 .selectedFinish { font-size: 13px; }
 .gestureHint { bottom: 5px; font-size: 13px; width: max-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 3px 8px; border-radius: 4px; background: var(--cabin-paper); }
 @media (max-width: 1120px) {
@@ -251,15 +252,14 @@
 }
 
 /* Configurator text on phones (portrait and sideways): smaller title and section heads,
-   a one-line back link, “PDF” instead of “Download PDF”, and finish names in Govandi,
-   lighter and narrower than Kento capitals at the same 13px floor. */
+   a one-line back link, “PDF” instead of “Download PDF”, and finish names in the shared sans face at a readable size. */
 @media (max-width: 760px), (max-height: 600px) and (max-width: 1120px) {
   .configurator .modelIntro h1 { font-size: 20px; }
   .modelIntro .backLink { white-space: nowrap; }
   .modelIntro .pdfAction { width: auto; gap: 10px; padding-inline: 14px 12px; }
   .pdfVerb { display: none; }
   .sectionTitle h3 { font-size: 14px; }
-  .swatchCopy b { font-family: var(--type-font-body, var(--okno-font-body)) !important; font-weight: 400; letter-spacing: 0; line-height: 1.25; }
+  .swatchCopy b { font-family: var(--cabin-ui-font) !important; font-weight: 400; letter-spacing: 0; line-height: 1.25; }
   .swatchCopy small { display: none; }
   .panelTitle h2 { font-size: 14px; }
 }
@@ -270,16 +270,16 @@
 @media (max-width: 339px) {
   .modelIntro .backLink { white-space: normal; }
 }
-/* Full sentences use Govandi: the load error was set in Kento capitals. */
-.error p { font-family: var(--type-font-body, var(--okno-font-body)) !important; font-size: 14px; letter-spacing: 0; line-height: 1.5; }
-.estimate { display: grid; gap: 2px; margin: 6px 0; color: #f5f5f5; font: 14px/1.25 var(--okno-font-body), sans-serif; }
-.estimate > span, .estimate small, .rate { color: #b8b8b8; font: 13px/1.35 var(--okno-font-body), sans-serif; }
-.estimate strong { font-size: 19px; font-variant-numeric: tabular-nums; }
-.rate { display: block; }
+/* Keep recovery copy readable in the viewer UI face. */
+.error p { font-family: var(--cabin-ui-font) !important; font-size: 14px; letter-spacing: 0; line-height: 1.5; }
+.estimate { display: grid; gap: 2px; margin: 6px 0; color: #f5f5f5; font: 14px/1.25 var(--cabin-ui-font); }
+.estimate > span, .estimate small, .rate { color: #b8b8b8; font: 13px/1.35 var(--cabin-ui-font); }
+.estimate strong { font-size: 22px; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.rate { display: block; margin-top: auto; padding-top: 3px; color: #ededed; font-weight: 550; line-height: 20px; font-variant-numeric: tabular-nums; }
 .modelIntro p[role="alert"] { display: block; grid-column: 1 / -1; color: #ffffff; }
 @media (max-width: 1120px) {
   .estimate { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 4px 0 0; }
-  .estimate strong { font-size: 15px; }
+  .estimate strong { font-size: 18px; }
 }
 
 /* Touch screens (owner request, 10 November 2026): the configurator is pinned to the screen.
@@ -309,3 +309,33 @@
   .cameraControls .toggleButton, .cameraControls .iconButton { flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; }
   .finishPanel { bottom: max(68px, calc(env(safe-area-inset-bottom) + 56px)); }
 }
+
+/* Owner OKNO-089: functional hierarchy; the house title keeps its brand face. */
+.configurator .panelTitle h2 { font-size: 18px; font-weight: 650; line-height: 24px; }
+.configurator .modelIntro > p { font-size: 13px; line-height: 1.5; }
+.modelDetails summary { min-height: 32px; }
+.configurator .modelIntro .pdfAction {
+  min-height: 44px; justify-content: space-between; gap: 12px;
+  padding: 11px 14px; border-radius: 12px; text-align: left;
+  font-family: var(--cabin-ui-font) !important; font-weight: 650; line-height: 20px; letter-spacing: 0;
+}
+.modelIntro .pdfAction > span:first-child { display: inline-flex; align-items: center; gap: 4px; line-height: 20px; white-space: nowrap; }
+.configurator .toggleButton { font-size: 13px; font-weight: 600; line-height: 20px; }
+@media (max-width: 1120px) {
+  .modelIntro { align-items: center; }
+  .estimate small { flex-basis: 100%; }
+  .modelIntro .pdfAction { grid-row: 1 / 3; }
+}
+@media (max-width: 760px) {
+  .configurator .sectionTitle h3 { font-size: 14px; line-height: 20px; }
+  .configurator .swatchCopy b { font-size: 13px; font-weight: 600; line-height: 18px; }
+  .configurator .modelIntro .pdfAction { padding: 10px 12px; }
+}
+
+/* Shared button/details styles also declare a face; keep the full viewer UI consistent. */
+.configurator :is(.modelIntro, .finishPanel, .viewerControls, .loader, .error, .gestureHint),
+.configurator :is(.modelIntro, .finishPanel, .viewerControls, .loader, .error, .gestureHint) * {
+  font-family: var(--cabin-ui-font) !important;
+}
+.configurator .modelIntro h1 { font-family: var(--type-font-heading, var(--okno-font-heading)) !important; }
+.configurator .modelDetails summary { font-size: 14px; font-weight: 500; }
