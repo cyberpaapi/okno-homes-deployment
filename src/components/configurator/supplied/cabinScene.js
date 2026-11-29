@@ -42,35 +42,6 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
     const contactPass = customerModel ? createContactPass(renderer,scene,camera) : null;
     const drawScene = () => { if (contactPass) return contactPass.draw(); renderer.render(scene,camera);return renderer.info.render; };
     const layoutRoot = mount.closest('[data-configurator]');
-    const blackStudio = Boolean(layoutRoot);
-    const studioMaterials = new WeakSet();
-    // Keep source albedo, IDs and texture/normal/roughness maps intact for mapping and
-    // admin exports. The customer studio renders every finish as black, including
-    // original meshes, while texture luminance and relief still identify the finish.
-    const studioMaterial = material => {
-        if (!blackStudio || studioMaterials.has(material)) return material;
-        studioMaterials.add(material);
-        const compile = material.onBeforeCompile;
-        const cacheKey = material.customProgramCacheKey.bind(material);
-        const glazing = material.userData.oknoGlazing || material.transmission > .2 || material.transparent;
-        material.onBeforeCompile = (shader, renderer) => {
-            compile.call(material, shader, renderer);
-            shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
-                #include <color_fragment>
-                float oknoTextureTone = clamp(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)), 0.0, 1.0);
-                diffuseColor.rgb = vec3(${glazing ? '.035' : '.006'}) * mix(.55, 1.0, oknoTextureTone);
-            `).replace('#include <emissivemap_fragment>', `
-                #include <emissivemap_fragment>
-                totalEmissiveRadiance = vec3(dot(totalEmissiveRadiance, vec3(.2126, .7152, .0722))) * .06;
-            `).replace('#include <opaque_fragment>', `
-                outgoingLight = vec3(dot(outgoingLight, vec3(.2126, .7152, .0722)));
-                #include <opaque_fragment>
-            `);
-        };
-        material.customProgramCacheKey = () => cacheKey() + '|okno-black-studio-v1|' + (glazing ? 'glass' : 'solid');
-        material.needsUpdate = true;
-        return material;
-    };
     const cameraOffset = () => {
         camera.clearViewOffset();
         if (!layoutRoot) return;
@@ -112,7 +83,6 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
         cladding: mat("/textures/cedar.jpg", "#c78b55", .72, 0, 2.6, 1.5), timber: mat("/textures/oak.jpg", "#d8bb8f", .55, 0, 2.2, 2.2), roof: mat("/textures/zinc.jpg", "#42484c", .34, .76, 2.2, 1.2), frames: mat("/textures/bronze.jpg", "#2a2925", .28, .82, 1, 1), deck: mat("/textures/larch.jpg", "#a87955", .74, 0, 3.2, 2.4), foundation: mat("/textures/concrete.jpg", "#b8b5ae", .9, 0, 2.4, 2.4),
         glass: new THREE.MeshPhysicalMaterial({ color: "#d9edf0", roughness: .08, transmission: .72, thickness: .08, ior: 1.46, transparent: true, opacity: .46, depthWrite: false, side: THREE.DoubleSide }), plaster: mat("/textures/lime-plaster.jpg", "#eee7d9", .9, 0, 2.5, 1.8), fabric: new THREE.MeshStandardMaterial({ color: "#a8a599", roughness: .98 }), dark: new THREE.MeshStandardMaterial({ color: "#30332f", roughness: .86 }), metal: new THREE.MeshStandardMaterial({ color: "#242624", roughness: .3, metalness: .78 }), polished: mat("/textures/polished-concrete.jpg", "#d0cdc5", .72, 0, 2.1, 1.3), terrazzo: mat("/textures/terrazzo.jpg", "#ddd2bd", .7, 0, 1.3, 1.3), rattan: mat("/textures/woven-rattan.jpg", "#bd8c54", .92, 0, 1.8, 1.8), bulb: new THREE.MeshStandardMaterial({ color: "#fff1ca", emissive: "#ffad55", emissiveIntensity: 5 })
     };
-    Object.values(M).forEach(studioMaterial);
     const cabin = new THREE.Group();
     cabin.name = "Studio Cabin · 24 m²";
     box(cabin, [5.62, .32, 6.82], [0, .18, 0], M.foundation, [0, 0, 0], "Concrete plinth");
@@ -193,11 +163,6 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
     sun.shadow.bias = -.0002;
     sun.shadow.normalBias = .025;
     fill.position.set(8, 5, -8);
-    if (blackStudio) {
-        // Neutral broad studio lights reveal the black house without warm or blue casts.
-        hemi.color.set('#ffffff'); hemi.groundColor.set('#777777');
-        sun.color.set('#ffffff'); fill.color.set('#ffffff');
-    }
     scene.add(hemi, sun, fill);
     if (customerModel) {
         sun.position.set(-8.32,14.90,10.40);
@@ -246,14 +211,14 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
         if (visible.length > 24) {
             const bounds = new THREE.Box3();
             visible.forEach(mesh => bounds.union(new THREE.Box3().setFromObject(mesh)));
-            const helper = new THREE.Box3Helper(bounds, blackStudio ? "#dddddd" : "#eab66e");
+            const helper = new THREE.Box3Helper(bounds, "#eab66e");
             helper.material.depthTest = false;
             helper.renderOrder = 99;
             selectionHelpers.add(helper);
         }
         else
             visible.forEach(mesh => {
-                const helper = new THREE.BoxHelper(mesh, blackStudio ? "#dddddd" : "#eab66e");
+                const helper = new THREE.BoxHelper(mesh, "#eab66e");
                 helper.material.depthTest = false;
                 helper.material.transparent = true;
                 helper.material.opacity = .92;
@@ -495,7 +460,6 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
             material.bumpScale=finish.relief==="seams"?.012:.006;
         }
         material.userData.oknoFinish = { name, kind: finish.kind || "surface", texture: finish.texture || "", metersPerTile: (_h = finish.scale) !== null && _h !== void 0 ? _h : 1 };
-        studioMaterial(material);
         appliedMaterials.set(key, material);
         return material;
     };
@@ -688,7 +652,7 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
                 if (source.userData.oknoBackfaceCeiling) {
                     let back = mesh.userData.oknoCeiling;
                     if (!back) {
-                        const backMaterial = source.clone(); studioMaterial(backMaterial); backMaterial.side = THREE.BackSide;
+                        const backMaterial = source.clone(); backMaterial.side = THREE.BackSide;
                         back = new THREE.Mesh(mesh.geometry, backMaterial); back.userData.oknoBackFace = true; back.name = "Independent ceiling back face";
                         mesh.material = source; source.side = THREE.FrontSide;
                         mesh.add(back); originalMaterials.set(back, backMaterial); originalGeometries.set(back, back.geometry);
@@ -721,7 +685,7 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
             invalidate();
             return meshes.length;
         },
-        light: m => { const g = !blackStudio && m === "golden"; sun.color.set(blackStudio ? "#ffffff" : g ? "#ffbf78" : "#fff2d2"); sun.intensity = g ? 4.9 : 4.4; sun.position.set(g ? -10 : -8, g ? 6.5 : 13, g ? 12 : 7); hemi.intensity = g ? .92 : 1.25; renderer.toneMappingExposure = g ? .96 : 1.02; if (customerModel) {
+        light: m => { const g = m === "golden"; sun.color.set(g ? "#ffbf78" : "#fff2d2"); sun.intensity = g ? 4.9 : 4.4; sun.position.set(g ? -10 : -8, g ? 6.5 : 13, g ? 12 : 7); hemi.intensity = g ? .92 : 1.25; renderer.toneMappingExposure = g ? .96 : 1.02; if (customerModel) {
             sun.position.set(...(g?[-12.35,4.82,15.44]:[-8.32,14.90,10.40]));
             sun.intensity=g?2.05:2.45; hemi.intensity=g?.40:.50; fill.intensity=g?.16:.22;
             renderer.toneMappingExposure=g?.92:.98;
@@ -766,8 +730,7 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
                     deleted.add(o);
                 }
                 for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
-                    if (material.userData.oknoGlazing && (!blackStudio || !studioMaterials.has(material))) setWindowReflections(material);
-                    studioMaterial(material);
+                    if (material.userData.oknoGlazing) setWindowReflections(material);
                 }
                 o.castShadow = (Array.isArray(o.material) ? o.material : [o.material]).some(m => !m.transparent && !(m.transmission > .2)); o.receiveShadow = true;
                 originalMaterials.set(o, o.material);

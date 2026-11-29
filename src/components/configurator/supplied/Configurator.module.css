@@ -43,7 +43,7 @@
 .sectionTitle > span { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .swatch { display: flex; flex-direction: column; min-width: 0; border: 0; padding: 0; text-align: left; color: var(--cabin-ink); background: transparent; cursor: pointer; }
-.swatchImage { position: relative; display: block; width: 100%; height: 68px; border-radius: 7px; background-position: center; background-size: cover; background-color: #666; background-blend-mode: multiply; filter: grayscale(1); transition: box-shadow .18s; }
+.swatchImage { position: relative; display: block; width: 100%; height: 68px; border-radius: 7px; background-position: center; background-size: cover; transition: box-shadow .18s; }
 .swatch:hover .swatchImage { box-shadow: inset 0 0 0 2px #ffffff; }
 .swatch[data-selected="true"] .swatchImage { box-shadow: inset 0 0 0 2px #e5e5e5; }
 .swatchImage svg { position: absolute; right: 6px; bottom: 6px; width: 23px; height: 23px; padding: 5px; background: #f5f5f5; color: #111; border-radius: 50%; }
@@ -292,14 +292,12 @@
   :global(html):has(.configurator), :global(body):has(.configurator) { overflow: hidden; overscroll-behavior: none; }
 }
 
-/* Owner monochrome studio: the shared header and existing action stay scoped here. */
-.siteHeader { filter: grayscale(1); }
+/* Black studio backgrounds; preserve source imagery and material colours. */
 .configurator :global([data-tone="paper"]) {
   --action-ink: #f5f5f5;
   --action-border: #666;
   --action-field: #1c1c1c;
   --action-dot: #b8b8b8;
-  filter: grayscale(1);
 }
 .iconButton:disabled, .toggleButton:disabled { opacity: .5; cursor: wait; }
 /* All eight controls share one row; 8 × 44px fits the 360px viewport. */

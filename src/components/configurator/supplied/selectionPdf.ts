@@ -122,7 +122,7 @@ export async function downloadSelectionPdf(input: Sheet) {
       if (!line.finish) return;
       const option = registerOptions.find(item => item.id === line.finish!.id)!;
       const img = await image(option.image).catch(() => null);
-      if (img) { const { surface, ctx } = canvas(156,120); ctx.filter = 'grayscale(1)'; coverImage(ctx,img,156,120); samples.set(option.id,surface.toDataURL('image/jpeg',.9)); }
+      if (img) { const { surface, ctx } = canvas(156,120); coverImage(ctx,img,156,120); samples.set(option.id,surface.toDataURL('image/jpeg',.9)); }
     }),
   ]);
   const doc = createSelectionPdf(input, { hero, mark, titleFont, samples });
