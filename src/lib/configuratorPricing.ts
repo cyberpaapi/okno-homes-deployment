@@ -29,7 +29,28 @@ export function catalogueBase(slug: string, plans: ContentItem[], variant?: stri
   return Number.isSafeInteger(value) ? value : null;
 }
 
-export type PriceSchedule = { base: number | null; rates: Record<string, string> };
+export type PriceSchedule = { base: number | null; rates: Record<string, string>; illustrative?: boolean };
+
+// Owner-requested sample adjustments, in whole INR per complete component.
+// Published values (including zero or an explicit blank/on-request) always win.
+const sampleComponentPrices: Record<MaterialApplicationId, number> = {
+  'external-roof': 45000, 'external-wall': 35000, flooring: 25000,
+  'internal-ceiling': 18000, 'internal-wall': 22000,
+};
+export function withIllustrativePrices(schedule: PriceSchedule): PriceSchedule {
+  const rates = { ...schedule.rates };
+  let illustrative = Boolean(schedule.illustrative);
+  for (const surface of MATERIAL_APPLICATION_IDS) {
+    for (const finish of MATERIAL_FINISHES.filter(item => item.approvedApplications.includes(surface))) {
+      const key = priceKey(surface, finish.id);
+      if (rates[key] !== undefined || !materialAllowed(rates, surface, finish.id)) continue;
+      rates[key] = String(sampleComponentPrices[surface] + (Number(finish.registerNumber) - 1) * 1500);
+      illustrative = true;
+    }
+  }
+  const base = schedule.base ?? 2500000;
+  return { base, rates, illustrative: illustrative || schedule.base === null };
+}
 /** Missing lists preserve existing catalogues. An explicit empty list offers no finishes. */
 export function materialIds(rates: PriceSchedule['rates'], surface: MaterialApplicationId): string[] {
   const approved = MATERIAL_FINISHES.filter(finish => finish.approvedApplications.includes(surface)).map(finish => finish.id);
@@ -71,5 +92,5 @@ export function estimate(schedule: PriceSchedule, selected: Partial<Record<Mater
     else extras += amount;
     return { surface, available, finish, amount };
   });
-  return { base: schedule.base, lines, extras, total: pending ? null : schedule.base! + extras };
+  return { base: schedule.base, lines, extras, total: pending ? null : schedule.base! + extras, illustrative: Boolean(schedule.illustrative) };
 }
