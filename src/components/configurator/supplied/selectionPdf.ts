@@ -13,7 +13,7 @@ const money = (value: number) => 'INR ' + value.toLocaleString('en-IN');
 export function createSelectionPdf(input: Sheet, art: Art = {}) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true, putOnlyUsedFonts: true });
   const { name, quote, variant } = input;
-  const paper = '#F8F6EF', forest = '#19372E', ink = '#192D26', muted = '#54655B', brass = '#D9CB9C';
+  const paper = '#FFFFFF', forest = '#080808', ink = '#171717', muted = '#555555', brass = '#CCCCCC';
   doc.setProperties({ title: name + ' | Material specification and estimate', author: 'OKNO Modhomes' });
   if (art.titleFont) {
     doc.addFileToVFS('Bodoni.ttf', art.titleFont);
@@ -25,7 +25,7 @@ export function createSelectionPdf(input: Sheet, art: Art = {}) {
   function text(value: string, x: number, y: number, size: number, color = ink, font = 'helvetica', style = 'normal', align: 'left' | 'right' = 'left') {
     doc.setFont(font, style); doc.setFontSize(size); doc.setTextColor(color); doc.text(value, x, y, { align });
   }
-  function line(y: number) { doc.setDrawColor('#CCD0C3'); doc.setLineWidth(.2); doc.line(14, y, 196, y); }
+  function line(y: number) { doc.setDrawColor('#CCCCCC'); doc.setLineWidth(.2); doc.line(14, y, 196, y); }
   block(0, 0, 210, 297, paper);
   block(0, 0, 210, 63, forest);
   if (art.mark) doc.addImage(art.mark, 'PNG', 14, 9.5, 28, 5.46);
@@ -50,7 +50,7 @@ export function createSelectionPdf(input: Sheet, art: Art = {}) {
   title.forEach((row, i) => text(row, 14, (title.length === 1 ? 47 : 39) + 11 * i, size, paper, titleFont));
   if (art.hero) doc.addImage(art.hero, 'JPEG', 14, 55, 182, 82.73);
   else {
-    block(14, 55, 182, 82.73, '#DEE4DB');
+    block(14, 55, 182, 82.73, '#E0E0E0');
     text('Exterior preview unavailable', 23, 101, 14, muted, 'times', 'italic');
   }
   const plan = variant && ({ '2-bhk': 'Two-bedroom', '3-bhk': 'Three-bedroom', '1-bhk': 'One-bedroom', studio: 'Studio', signature: 'Signature' } as Record<string,string>)[variant];
@@ -78,7 +78,7 @@ export function createSelectionPdf(input: Sheet, art: Art = {}) {
   text(money(quote.extras), 73, 263, 12.5, paper);
   text('ESTIMATED TOTAL', 191, 253, 7.5, brass, 'helvetica', 'normal', 'right');
   text(quote.total === null ? 'On request' : money(quote.total), 191, 264, 17, paper, 'times', 'normal', 'right');
-  text(quote.total === null ? 'OKNO will confirm the outstanding prices.' : 'Indicative estimate for this configuration.', 19, 273, 8, paper);
+  text(quote.total === null ? 'OKNO will confirm the outstanding prices.' : quote.illustrative ? 'Illustrative sample prices. Final quote on request.' : 'Indicative estimate for this configuration.', 19, 273, 8, paper);
   text('Confirm physical samples, scope and final pricing with OKNO.', 14, 288, 8.5, muted);
   return doc;
 }
@@ -122,7 +122,7 @@ export async function downloadSelectionPdf(input: Sheet) {
       if (!line.finish) return;
       const option = registerOptions.find(item => item.id === line.finish!.id)!;
       const img = await image(option.image).catch(() => null);
-      if (img) { const { surface, ctx } = canvas(156,120); coverImage(ctx,img,156,120); samples.set(option.id,surface.toDataURL('image/jpeg',.9)); }
+      if (img) { const { surface, ctx } = canvas(156,120); ctx.filter = 'grayscale(1)'; coverImage(ctx,img,156,120); samples.set(option.id,surface.toDataURL('image/jpeg',.9)); }
     }),
   ]);
   const doc = createSelectionPdf(input, { hero, mark, titleFont, samples });

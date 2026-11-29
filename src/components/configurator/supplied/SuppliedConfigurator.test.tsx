@@ -35,12 +35,13 @@ describe("supplied cabin customer controls", () => {
     expect(within(screen.getByRole("region", { name: "Flooring finishes" })).getByRole("button", { name: /Tuscan Elegance/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Current interior preview — Internal wall: Alpine White");
   });
-  it("wires camera and lighting, removes landscape choices and disposes the scene", () => {
+  it("wires camera, removes day/night and landscape choices and disposes the scene", () => {
     const { unmount } = render(<SuppliedConfigurator />);
     fireEvent.click(within(screen.getByRole("group", { name: "Camera views" })).getByRole("button", { name: "inside" }));
-    fireEvent.click(screen.getByRole("button", { name: "Golden hour" }));
     expect(scene.view).toHaveBeenCalledWith("inside");
-    expect(scene.light).toHaveBeenCalledWith("golden");
+    expect(scene.light).not.toHaveBeenCalled();
+    expect(screen.queryByRole("group", { name: "Lighting" })).not.toBeInTheDocument();
+    for (const name of ["Daylight", "Golden hour"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     for (const name of ['Forest', 'Meadow', 'Hill', 'Island', 'Full island']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     expect(scene.background).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Import model" })).not.toBeInTheDocument();
@@ -53,8 +54,14 @@ describe("supplied cabin customer controls", () => {
     expect(screen.getByRole("link", { name: "OKNO Modhomes home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Golden Oak/ }));
-    fireEvent.click(within(screen.getByRole("complementary", { name: "Cladding material options" })).getByRole("button", { name: "Hide finishes" }));
+    const hide = screen.getByRole("button", { name: "Hide finishes" });
+    const cameraRow = screen.getByRole("group", { name: "Camera views" }).parentElement!;
+    expect(within(cameraRow).getByRole("button", { name: "Hide finishes" })).toBe(hide);
+    expect(screen.getAllByRole("button", { name: "Hide finishes" })).toHaveLength(1);
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(hide);
     expect(screen.queryByRole("complementary", { name: "Cladding material options" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show finishes" })).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(screen.getByRole("button", { name: "Show finishes" }));
     expect(screen.getByRole("button", { name: /Golden Oak/ })).toHaveAttribute("aria-pressed", "true");
   });
@@ -105,6 +112,35 @@ describe("supplied cabin customer controls", () => {
     expect(screen.getByRole("button",{name:/Golden Oak/})).toBeDisabled();
   });
 
+  it('discloses illustrative prices and adds independent component choices once', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['house']) }));
+    render(<SuppliedConfigurator asset={signatureAsset('forza')} pricing={{ base: 1000000, illustrative: true, rates: {
+      'external-wall.golden-oak': '12000', 'external-wall.titanium-veil': '3000',
+      'external-roof.castile-crest': '45000', 'flooring.tuscan-elegance': '25000',
+      'internal-ceiling.alpine-white': '18000', 'internal-wall.alpine-white': '22000',
+    } }} />);
+    await waitFor(() => expect(screen.getByRole('button', { name: /Golden Oak/ })).toBeEnabled());
+    expect(screen.getByText('Illustrative estimate')).toBeInTheDocument();
+    expect(screen.getByText('Sample finish prices · final quote on request')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Golden Oak/ }));
+    fireEvent.click(screen.getByRole('button', { name: /External roof/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Castile Crest/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Flooring/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Tuscan Elegance/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Internal ceiling/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Alpine White/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Internal wall/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Alpine White/ }));
+    expect(screen.getByText('₹11,22,000')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /External wall/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Titanium Veil/ }));
+    expect(screen.getByText('₹11,13,000')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Titanium Veil/ }));
+    expect(screen.getByText('₹11,13,000')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Internal ceiling/ }));
+    expect(screen.getByRole('button', { name: /Alpine White/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('updates totals and availability from published schedules without reloading geometry', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['house']) }));
     const asset = signatureAsset('forza');
@@ -112,6 +148,8 @@ describe("supplied cabin customer controls", () => {
     const { rerender } = render(<SuppliedConfigurator asset={asset} pricing={{ base: 1850000, rates }} />);
     await waitFor(() => expect(screen.getByRole('button', { name: /Golden Oak/ })).toBeEnabled());
     expect(screen.queryByRole('button', { name: /Alpine White/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Golden Oak/ }));
+    expect(screen.getByText('₹18,62,000')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Golden Oak/ }));
     expect(screen.getByText('₹18,62,000')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Titanium Veil/ }));

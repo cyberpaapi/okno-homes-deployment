@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Box, Check, ChevronDown, Grid2X2, House, Maximize, Moon, PanelLeft, PanelRightClose, PanelRightOpen, PanelTop, RotateCw, Sun, View } from "lucide-react";
+import { ArrowLeft, Box, Check, ChevronDown, Grid2X2, House, Maximize, PanelLeft, PanelRightClose, PanelRightOpen, PanelTop, RotateCw, View } from "lucide-react";
 import { SubtleButton } from "@/components/ui/SubtleAction";
 import Header from "@/components/Header/Header";
 import type { SignatureAsset } from "@/data/configurator/signatureAssets";
@@ -32,7 +32,6 @@ export default function SuppliedConfigurator({ asset, requestedName, settings, p
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const [light, setLight] = useState<"day" | "golden">("day");
   const [active, setActive] = useState<MaterialApplicationId>("external-wall");
   const [selected, setSelected] = useState<Partial<Record<MaterialApplicationId, string>>>({});
   const [interiorPreview, setInteriorPreview] = useState("");
@@ -60,7 +59,7 @@ export default function SuppliedConfigurator({ asset, requestedName, settings, p
     let timedOut = false;
     const timeout = window.setTimeout(() => { timedOut = true; controller.abort(); }, 45000);
     const start = async () => {
-      setLight("day"); setCamera("hero");
+      setCamera("hero");
       setReady(false); setError(""); setSelected({}); setInteriorPreview("");
       try {
         scene = createScene(mount.current!, () => {}, () => {}, undefined, Boolean(asset), setAssetsLoading);
@@ -139,12 +138,12 @@ export default function SuppliedConfigurator({ asset, requestedName, settings, p
     try {
       const preview = api.current?.snapshot();
       const { downloadSelectionPdf } = await import('./selectionPdf');
-      await downloadSelectionPdf({ name: asset?.name || 'Studio Cabin', quote, preview, variant, light });
+      await downloadSelectionPdf({ name: asset?.name || 'Studio Cabin', quote, preview, variant, light: "day" });
     } catch { setPdfError('The PDF could not be created. Please try again.'); }
     finally { setPdfBusy(false); }
   }
 
-  return <main className={`okno-cabin ${styles.configurator} scene-${light} scene-env-studio`} data-configurator={asset ? "signature-house" : "supplied-studio-cabin"} data-model={asset?.slug ?? "studio-cabin"} data-finishes-open={finishesOpen}>
+  return <main className={`okno-cabin ${styles.configurator} scene-day scene-env-studio`} data-configurator={asset ? "signature-house" : "supplied-studio-cabin"} data-model={asset?.slug ?? "studio-cabin"} data-finishes-open={finishesOpen}>
     <a className={styles.skipLink} href={finishesOpen ? "#finishes" : "#viewer-controls"}>Skip to controls</a>
     <div className="environment" /><div ref={mount} className="stage" /><div className="vignette" />
     {!ready && !error && <div className={styles.loader} role="status"><span>Preparing {asset?.name ?? "Studio Cabin"}</span></div>}
@@ -156,7 +155,8 @@ export default function SuppliedConfigurator({ asset, requestedName, settings, p
       <a className={styles.backLink} href="/models/signature"><ArrowLeft size={14} aria-hidden="true" />Back to models</a>
       <h1>{asset?.name ?? "Studio Cabin"}</h1>
       {asset && <div className={styles.estimate} aria-live="polite">
-        <span>Estimated price</span><strong>{quote.total === null ? 'Price on request' : rupees(quote.total)}</strong>
+        <span>{quote.illustrative ? "Illustrative estimate" : "Estimated price"}</span><strong>{quote.total === null ? 'Price on request' : rupees(quote.total)}</strong>
+        {quote.illustrative && <small>Sample finish prices · final quote on request</small>}
         {quote.total === null && quote.base !== null && <small>Base {rupees(quote.base)}{quote.extras > 0 && ` · priced finishes +${rupees(quote.extras)}`}</small>}
       </div>}
       <p>{asset?.identity ?? (requestedName ? `${requestedName} has no supplied 3D asset. Studio Cabin is shown as a reference preview.` : "Studio Cabin reference preview.")}</p>
@@ -169,7 +169,7 @@ export default function SuppliedConfigurator({ asset, requestedName, settings, p
     </aside>
 
     {finishesOpen && <aside className={styles.finishPanel} id="finishes" aria-label="Cladding material options" tabIndex={-1}>
-      <div className={styles.panelTitle}><h2>Materials</h2><button type="button" className={styles.iconButton} onClick={() => setFinishesOpen(false)} aria-label="Hide finishes" title="Hide finishes"><PanelRightClose size={18} /></button></div>
+      <div className={styles.panelTitle}><h2>Materials</h2></div>
       <div className={styles.applicationControls}><ExpandableControls label="Material application" items={applicationGroups.map(group => ({ id: group.id, title: group.label, icon: applicationIcons[group.id] }))} value={active} onChange={value => setActive(value as MaterialApplicationId)} /></div>
       <section key={active} aria-label={`${current.label} finishes`} className={styles.finishList}>
         <header className={styles.sectionTitle}><h3>{current.label}</h3><span>Approved finishes</span></header>
@@ -189,13 +189,7 @@ export default function SuppliedConfigurator({ asset, requestedName, settings, p
       <div className={styles.cameraControls}>
         <ExpandableControls label="Camera views" items={views} value={turn ? null : camera} disabled={!ready} onChange={preset => { setCamera(preset); setTurn(false); api.current?.view(preset); }} />
         <button type="button" className={styles.toggleButton} aria-label="Turntable" title="Turntable" aria-pressed={turn} disabled={!ready} onClick={() => { setTurn(!turn); api.current?.turn(!turn); }}><RotateCw size={18} aria-hidden="true" /><span>Turntable</span></button>
-      </div>
-      <div className={styles.sceneControls}>
-        <div className={styles.lighting} role="group" aria-label="Lighting">{(["day", "golden"] as const).map(mode => {
-          const Icon = mode === "day" ? Sun : Moon;
-          return <button type="button" key={mode} aria-label={mode === "day" ? "Daylight" : "Golden hour"} title={mode === "day" ? "Daylight" : "Golden hour"} className={styles.iconButton} aria-pressed={light === mode} disabled={!ready} onClick={() => { setLight(mode); api.current?.light(mode); }}><Icon size={18} aria-hidden="true" /></button>;
-        })}</div>
-        <button type="button" className={styles.iconButton} aria-label={finishesOpen ? "Hide finishes" : "Show finishes"} title={finishesOpen ? "Hide finishes" : "Show finishes"} aria-expanded={finishesOpen} aria-controls="finishes" onClick={() => setFinishesOpen(open => !open)}><PanelRightOpen size={18} aria-hidden="true" /></button>
+        <button type="button" className={styles.iconButton} aria-label={finishesOpen ? "Hide finishes" : "Show finishes"} title={finishesOpen ? "Hide finishes" : "Show finishes"} aria-expanded={finishesOpen} aria-controls="finishes" onClick={() => setFinishesOpen(open => !open)}>{finishesOpen ? <PanelRightClose size={18} aria-hidden="true" /> : <PanelRightOpen size={18} aria-hidden="true" />}</button>
       </div>
     </div>
     <p className={styles.gestureHint}>Drag to orbit · Scroll to zoom · Arrow keys to move</p>

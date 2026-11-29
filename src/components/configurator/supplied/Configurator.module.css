@@ -1,8 +1,8 @@
 .configurator {
-  --cabin-ink: #25342a;
-  --cabin-muted: #566355;
-  --cabin-paper: #f4f0e7;
-  --cabin-line: #d9dccf;
+  --cabin-ink: #f5f5f5;
+  --cabin-muted: #b8b8b8;
+  --cabin-paper: #111111;
+  --cabin-line: #383838;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -16,7 +16,7 @@
 .configurator:global(.okno-cabin) :global(.environment), .configurator:global(.okno-cabin) :global(.vignette) { inset: 92px 0 0; }
 .configurator:global(.okno-cabin) :global(.stage) { inset: 92px 0 0; }
 .configurator:global(.okno-cabin)[data-finishes-open="false"] :global(.stage) { right: 0; }
-.siteHeader { position: absolute; z-index: 50; inset: 0 0 auto; height: 92px; background: #152c20; }
+.siteHeader { position: absolute; z-index: 50; inset: 0 0 auto; height: 92px; background: #000000; }
 .modelIntro { position: absolute; z-index: 5; top: 112px; left: 28px; width: 260px; padding: 16px 18px; background: var(--cabin-paper); border-radius: 12px; }
 .backLink { display: inline-flex; align-items: center; gap: 7px; min-height: 24px; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-button)); text-decoration: none;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 .backLink:hover { color: var(--cabin-ink); }
@@ -37,16 +37,16 @@
 .applicationControls button { flex: 1 1 0; min-width: 44px; min-height: 44px; }
 .applicationControls button span { display: none; }
 .applicationControls button span { font-size: var(--type-size-caption, var(--okno-button));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
-.finishList { flex: 1; min-height: 0; overflow: auto; padding: 16px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #68775e transparent; }
+.finishList { flex: 1; min-height: 0; overflow: auto; padding: 16px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #888888 transparent; }
 .sectionTitle { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 14px; }
 .sectionTitle h3 { margin: 0; font-size: var(--type-size-caption, var(--okno-card)); font-weight: 500;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em; line-height: 1.15; font-style: normal;}
 .sectionTitle > span { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .swatch { display: flex; flex-direction: column; min-width: 0; border: 0; padding: 0; text-align: left; color: var(--cabin-ink); background: transparent; cursor: pointer; }
-.swatchImage { position: relative; display: block; width: 100%; height: 68px; border-radius: 7px; background-position: center; background-size: cover; transition: box-shadow .18s; }
-.swatch:hover .swatchImage { box-shadow: inset 0 0 0 2px #a88a5b; }
-.swatch[data-selected="true"] .swatchImage { box-shadow: inset 0 0 0 2px #264a30; }
-.swatchImage svg { position: absolute; right: 6px; bottom: 6px; width: 23px; height: 23px; padding: 5px; background: #264a30; color: #fff; border-radius: 50%; }
+.swatchImage { position: relative; display: block; width: 100%; height: 68px; border-radius: 7px; background-position: center; background-size: cover; background-color: #666; background-blend-mode: multiply; filter: grayscale(1); transition: box-shadow .18s; }
+.swatch:hover .swatchImage { box-shadow: inset 0 0 0 2px #ffffff; }
+.swatch[data-selected="true"] .swatchImage { box-shadow: inset 0 0 0 2px #e5e5e5; }
+.swatchImage svg { position: absolute; right: 6px; bottom: 6px; width: 23px; height: 23px; padding: 5px; background: #f5f5f5; color: #111; border-radius: 50%; }
 .swatchCopy { display: flex; flex-direction: column; gap: 3px; padding: 7px 1px 2px; }
 .swatchCopy b { font-size: var(--type-size-caption, var(--okno-label)); font-weight: 500; line-height: 1.3;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 .swatchCopy small { color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.45;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
@@ -56,24 +56,21 @@
 .interiorNote p { margin: 6px 0; }
 .interiorNote span { display: block; margin: 4px 0; color: var(--cabin-ink); }
 .selectedFinish { flex: 0 0 auto; margin: 0; padding: 12px 16px; border-top: 1px solid var(--cabin-line); color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-label)); line-height: 1.5;  font-family: var(--type-font-body, var(--okno-font-body)) !important; letter-spacing: 0;}
-.viewerControls { position: absolute; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; bottom: 30px; left: 28px; right: 28px; max-width: 1000px; margin: auto; padding: 8px; border-radius: 14px; background: var(--cabin-paper); box-shadow: 0 14px 38px #152c2024; }
-.cameraControls, .sceneControls { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cameraControls { flex: 0 1 auto; }
-.sceneControls { flex: 0 0 auto; }
+.viewerControls { position: absolute; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; bottom: 30px; left: 28px; right: 28px; max-width: 1000px; margin: auto; padding: 8px; border-radius: 14px; background: var(--cabin-paper); box-shadow: 0 14px 38px #00000066; }
+.cameraControls { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cameraControls { flex: 1 1 auto; justify-content: center; }
 .toggleButton { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border: 0; padding: 0 12px; border-radius: 9px; background: transparent; color: var(--cabin-muted); font-size: var(--type-size-caption, var(--okno-button)); cursor: pointer;  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
-.toggleButton[aria-pressed="true"], .lighting button[aria-pressed="true"] { background: #1d3828; color: #f2efe4; }
-.toggleButton:hover, .iconButton:hover { background: #d8ded1; color: #203e2b; }
-.toggleButton[aria-pressed="true"]:hover, .lighting button[aria-pressed="true"]:hover { background: #264a30; color: #f2efe4; }
+.toggleButton[aria-pressed="true"] { background: #3b3b3b; color: #ffffff; }
+.toggleButton:hover, .iconButton:hover { background: #292929; color: #ffffff; }
+.toggleButton[aria-pressed="true"]:hover { background: #4b4b4b; color: #ffffff; }
 .iconButton { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 9px; color: var(--cabin-muted); background: transparent; cursor: pointer; }
-.lighting { display: flex; align-items: center; padding: 4px; border-radius: 12px; background: #e8e6dd; }
-.lighting .iconButton { width: 40px; height: 44px; }
-.gestureHint { position: absolute; z-index: 5; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; color: #20352b; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
+.gestureHint { position: absolute; z-index: 5; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; color: #b8b8b8; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 .loader, .error { position: absolute; z-index: 25; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 20px; border-radius: 12px; background: var(--cabin-paper); color: var(--cabin-ink); font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 .error { max-width: min(440px, 80vw); line-height: 1.5; }
 .skipLink { position: absolute; z-index: 120; top: 6px; left: 16px; padding: 10px 14px; background: var(--cabin-paper); color: var(--cabin-ink); transform: translateY(-150%); }
 .skipLink:focus { transform: none; }
-.configurator button:focus-visible, .configurator a:focus-visible, .configurator summary:focus-visible { outline: 2px solid #a88a5b; outline-offset: 3px; }
-.configurator ::selection { background: #264a30; color: #f4f0e7; }
+.configurator button:focus-visible, .configurator a:focus-visible, .configurator summary:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.configurator ::selection { background: #e5e5e5; color: #111111; }
 @media (max-width: 1120px) {
   .siteHeader { height: 82px; }
   .configurator:global(.okno-cabin) :global(.environment), .configurator:global(.okno-cabin) :global(.vignette) { top: 82px; }
@@ -108,9 +105,6 @@
   .selectedFinish { padding: 7px 12px; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-body, var(--okno-font-body)) !important; letter-spacing: 0;}
   .viewerControls { left: 12px; right: 12px; bottom: 16px; flex-direction: column; gap: 5px; padding: 6px; }
   .cameraControls { width: 100%; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
-  .sceneControls { width: 100%; justify-content: space-between; }
-  .lighting { padding: 2px; }
-  .lighting .iconButton { width: 36px; height: 40px; }
   .gestureHint { bottom: 2px; font-size: var(--type-size-caption, var(--okno-label));  font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 }
 @media (max-height: 600px) and (min-width: 761px) {
@@ -156,9 +150,6 @@
   .swatchCopy { padding-top: 4px; }
   .swatchCopy small { display: none; }
 }
-@media (max-width: 400px) {
-  .sceneControls :global([aria-label="Scene background"]) > button { max-width: clamp(24px, calc((100vw - 168px) / 5), 44px); }
-}
 @media (max-width: 360px) {
   .cameraControls :global([role="group"]) { padding: 2px; gap: 0; }
   .cameraControls :global([role="group"]) > button { min-width: 38px; max-width: 38px; }
@@ -202,7 +193,6 @@
   .swatchCopy { gap: 2px; }
   .swatchImage { height: 44px; }
   .swatchCopy small { display: none; }
-  .sceneControls :global([aria-label="Scene background"]) > button { max-width: clamp(26px, calc((100vw - 188px) / 5), 40px); }
   .gestureHint { display: none; }
 }
 @media (max-width: 380px) {
@@ -218,33 +208,25 @@
   .modelIntro .backLink { padding-block: 12px; margin-block: -12px -6px; }
 }
 
-/* Touch screens from 360px: every view, scene, lighting, finish and panel control is at
-   least 44×44 (several were 30–40px), including the short landscape layouts above. */
+/* Touch controls remain at least 44px high, including short landscape layouts. */
 @media (min-width: 360px) and (pointer: coarse) {
-  .iconButton, .lighting .iconButton, .panelTitle .iconButton { width: 44px; height: 44px; }
+  .iconButton, .panelTitle .iconButton { width: 44px; height: 44px; }
   .toggleButton { min-width: 44px; height: 44px; }
   .cameraControls :global([role="group"]) > button { min-width: 44px; }
   .applicationControls button { min-width: 44px; min-height: 44px; }
 }
-/* 761–1120px touch screens (tablets, phones held sideways) keep the single control row:
-   narrower outer margins and tighter groups make room for the wider buttons. */
+/* Tablets keep one camera-control row within the narrower outer margins. */
 @media (min-width: 761px) and (max-width: 1120px) and (pointer: coarse) {
   .viewerControls { left: 12px; right: 12px; }
   .cameraControls :global([role="group"]) { gap: 0; }
-  .sceneControls :global([aria-label="Scene background"]) { gap: 2px; }
 }
-/* Touch phones from 360px: both control rows keep 44px buttons. Fifteen controls do not
-   fit two 44px rows below 390px, so there the five background thumbnails share what is
-   left of their row (38–43px wide, still 44px tall). The finish panel sits 4px higher
-   to clear the taller row. Below 360px the compact rules above still apply. */
+/* Preserve the camera group's touch targets; the final single-row rules below
+   set panel clearance for the monochrome controls. */
 @media (max-width: 760px) and (min-width: 360px) and (pointer: coarse) {
   .viewerControls { left: 8px; right: 8px; padding: 6px 4px; }
   .finishPanel { bottom: 140px; }
   .cameraControls :global([role="group"]) { padding: 2px; gap: 0; }
   .cameraControls :global([role="group"]) > button { max-width: 44px; }
-  .sceneControls { gap: 2px; }
-  .sceneControls :global([aria-label="Scene background"]) { flex: 0 1 auto; min-width: 0; }
-  .sceneControls :global([aria-label="Scene background"]) > button { height: 44px; max-width: clamp(36px, calc((100vw - 170px) / 5), 44px); }
 }
 
 /* Phones and tablets (owner request, 10 November 2026): no site header here. “Back to
@@ -290,11 +272,11 @@
 }
 /* Full sentences use Govandi: the load error was set in Kento capitals. */
 .error p { font-family: var(--type-font-body, var(--okno-font-body)) !important; font-size: 14px; letter-spacing: 0; line-height: 1.5; }
-.estimate { display: grid; gap: 2px; margin: 6px 0; color: #213b2d; font: 14px/1.25 var(--okno-font-body), sans-serif; }
-.estimate > span, .estimate small, .rate { color: #475c4c; font: 12px/1.25 var(--okno-font-body), sans-serif; }
+.estimate { display: grid; gap: 2px; margin: 6px 0; color: #f5f5f5; font: 14px/1.25 var(--okno-font-body), sans-serif; }
+.estimate > span, .estimate small, .rate { color: #b8b8b8; font: 13px/1.35 var(--okno-font-body), sans-serif; }
 .estimate strong { font-size: 19px; font-variant-numeric: tabular-nums; }
 .rate { display: block; }
-.modelIntro p[role="alert"] { display: block; grid-column: 1 / -1; color: #86352a; }
+.modelIntro p[role="alert"] { display: block; grid-column: 1 / -1; color: #ffffff; }
 @media (max-width: 1120px) {
   .estimate { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 4px 0 0; }
   .estimate strong { font-size: 15px; }
@@ -308,4 +290,24 @@
 }
 @media (pointer: coarse) {
   :global(html):has(.configurator), :global(body):has(.configurator) { overflow: hidden; overscroll-behavior: none; }
+}
+
+/* Owner monochrome studio: the shared header and existing action stay scoped here. */
+.siteHeader { filter: grayscale(1); }
+.configurator :global([data-tone="paper"]) {
+  --action-ink: #f5f5f5;
+  --action-border: #666;
+  --action-field: #1c1c1c;
+  --action-dot: #b8b8b8;
+  filter: grayscale(1);
+}
+.iconButton:disabled, .toggleButton:disabled { opacity: .5; cursor: wait; }
+/* All eight controls share one row; 8 × 44px fits the 360px viewport. */
+@media (max-width: 760px) {
+  .viewerControls { left: 4px; right: 4px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 0; gap: 0; }
+  .cameraControls { gap: 0; justify-content: center; overflow: visible; }
+  .cameraControls :global([role="group"]) { flex: 0 1 auto; min-width: 0; padding: 0; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .cameraControls :global([role="group"]) > button { min-width: 44px; max-width: 44px; min-height: 44px; }
+  .cameraControls .toggleButton, .cameraControls .iconButton { flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; }
+  .finishPanel { bottom: max(68px, calc(env(safe-area-inset-bottom) + 56px)); }
 }
