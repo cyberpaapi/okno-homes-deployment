@@ -502,7 +502,7 @@ const baseAdminPages: readonly ContentPage[] = [
   ] },
   { id: "hospitality", label: siteNavigationItems[2].label, href: "/hospitality", sections: [
     { id: "opening", label: "Opening", fields: [
-      { id: "hospitality.background", label: "Page background", kind: "choice", defaultValue: "forest", options: [{ value: "forest", label: "Forest green" }, { value: "pearl", label: "Pearl white · gold and sage" }], help: "Changes the Hospitality website background. Forest green stays until you select and publish another option." },
+      { id: "hospitality.background", label: "Page background", kind: "choice", defaultValue: "forest", options: [{ value: "forest", label: "Forest green" }, { value: "pearl", label: "Pearl Iridescent Silk · GetLayers" }], help: "Choose Forest green or GetLayers Pearl Iridescent Silk for the whole Hospitality page. Preview the selection before saving; publishing changes the public page." },
       { id: "hospitality.opening.heading", label: "Opening heading", kind: "text", defaultValue: "Built to welcome. Designed to perform." },
       { id: "hospitality.opening.image", label: "Opening photograph", kind: "image", defaultValue: "/assets/projects/real-v1/lakewood-08.webp" },
       { id: "hospitality.opening.alt", label: "Photograph description", kind: "text", defaultValue: "Lakewood hospitality buildings reflected in water at dusk" },

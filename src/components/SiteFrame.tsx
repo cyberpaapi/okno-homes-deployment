@@ -14,6 +14,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
     : pathname?.startsWith("/sustainability") ? "sustainability"
     : pathname?.startsWith("/journal") ? "journal"
     : pathname?.startsWith("/projects") ? "projects"
+    : pathname === "/hospitality" ? "hospitality"
     : "forest";
   return <><CustomCursor />{children}{showFooter && <SiteFooter tone={footerTone} />}</>;
 }

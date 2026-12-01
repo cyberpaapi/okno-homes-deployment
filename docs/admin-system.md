@@ -1,5 +1,9 @@
 # Admin system — active implementation record
 
+## Continuous GetLayers Hospitality background — 2 December 2026
+
+Hospitality → Opening → Page background retains `hospitality.background` and the existing forest/pearl values. Pearl now names the licensed GetLayers Pearl Iridescent Silk video instead of the prior custom shader palette. Both choices use a single continuous page backdrop, including a Hospitality-specific footer treatment that follows the pearl/forest selection and retains readable directory links. Existing unsaved inline/full-page preview transport and save/publish controls remain in place; no stored value, authentication or storage configuration is changed. Source and delivery details are in [the background record](hospitality-continuous-pearl-2026-12-02.md).
+
 ## Public action alignment and retired Sustainability credit — 27 November 2026
 
 The public CTA refinement keeps the existing action and destination IDs in the editor. Sustainability’s ending action now defaults to “Enquire”; both Hospitality actions retain “Consultation”, and their existing destinations remain editable. The shared public subtle-button treatment uses the owner-requested Manrope sans font. Section heading/body typography controls still serve their existing content; this change adds no button-specific font control. Hospitality’s Opening and Enquiry close sections no longer offer desktop/phone small-text sizes: the buttons have the owner-fixed 14px size, and the opening photograph caption consumes body size. These four numeric IDs remain registered for legacy validation and reads; other typography roles are preserved.

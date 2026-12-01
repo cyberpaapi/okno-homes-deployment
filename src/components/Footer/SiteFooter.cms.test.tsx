@@ -8,6 +8,17 @@ vi.mock('@/lib/useSiteContent', () => ({ useSiteContentMap: () => cms.values, us
 beforeEach(() => { cms.values = {}; cms.collections = {}; });
 
 describe('SiteFooter published content', () => {
+  it('uses the published dark brand asset when Hospitality switches to pearl', () => {
+    cms.values = { 'hospitality.background': 'forest', 'brand.logo.light': '/brand-light.svg', 'brand.logo.dark': '/brand-dark.svg' };
+    const view = render(<SiteFooter tone="hospitality" />);
+    const wordmark = () => view.container.querySelector('a[aria-label="OKNO Modhomes home"] img')!;
+    expect(wordmark().getAttribute('src')).toContain('brand-light.svg');
+    cms.values = { ...cms.values, 'hospitality.background': 'pearl' };
+    view.rerender(<SiteFooter tone="hospitality" />);
+    expect(wordmark().getAttribute('src')).toContain('brand-dark.svg');
+    view.rerender(<SiteFooter tone="forest" />);
+    expect(wordmark().getAttribute('src')).toContain('brand-light.svg');
+  });
   it('adds and removes links inside the original footer slot without changing the columns', () => {
     cms.collections['footer.links.homes'] = [
       {id:'signature',fields:{label:'Signature',href:'/models/signature'}},

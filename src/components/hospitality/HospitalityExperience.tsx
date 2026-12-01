@@ -12,6 +12,7 @@ import { TextBlockAnimation } from "./21st/TextBlockAnimation";
 import { HospitalityIntro } from "./HospitalityIntro";
 import { HospitalityResult } from "./HospitalityResult";
 import { HospitalityTextLens } from "./HospitalityTextLens";
+import { HospitalityPearlBackground } from "./HospitalityPearlBackground";
 import styles from "./HospitalityExperience.module.css";
 import { atlasProjects, type AtlasProject } from '@/data/projectAtlas';
 import { initialHospitalitySelections, resolveHospitalitySelections } from '@/data/hospitalitySelectedWork';
@@ -45,10 +46,10 @@ export default function HospitalityExperience({ initialProjects = atlasProjects,
   const background = backgroundChoice === 'pearl' ? 'pearl' : 'forest';
   return (
     <main className={styles.page} data-route="hospitality" data-background={background}>
+      {background === 'pearl' ? <HospitalityPearlBackground /> : <SilkBackground palette="forest" className={`${styles.viewportBackground} ${styles.forestCanvas}`} maxPixels={620_000} fps={24} interactive={false} />}
       <Header variant="immersive" tone={background === 'pearl' ? 'light' : 'dark'} enquiryHref={enquiryHref} />
 
       <div className={styles.opening}>
-        <SilkBackground palette={background} className={styles.openingCanvas} maxPixels={620_000} fps={24} interactive={false} />
         <HospitalityIntro enquiryHref={enquiryHref} />
 
         <section className={styles.proof} data-type-section="hospitality.proof" aria-label="Hospitality estate capabilities" data-header-tone="dark">
@@ -57,8 +58,6 @@ export default function HospitalityExperience({ initialProjects = atlasProjects,
       </div>
 
       <div className={styles.atmosphere}>
-        <SilkBackground palette={background} className={styles.atmosphereCanvas} maxPixels={520_000} fps={18} interactive={false} />
-
         {selectedWork.length > 0 && <section id="projects" data-type-section="hospitality.projects" className={styles.projects} aria-labelledby="projects-title" data-header-tone="dark">
           <h2 id="projects-title" className={styles.srOnly} data-type-field={"hospitality.selected.heading"}>{selectedHeading}</h2>
           <TextBlockAnimation blockColor={background === 'pearl' ? '#637c5f' : '#b9cbb8'} className={styles.blockHeading}>

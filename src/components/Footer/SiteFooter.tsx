@@ -26,11 +26,12 @@ function FooterColumn({ children, delay = 0 }: { children: ReactNode; delay?: nu
   );
 }
 
-export type FooterTone = 'forest' | 'home' | 'enquiry' | 'bespoke' | 'sustainability' | 'journal' | 'projects';
+export type FooterTone = 'forest' | 'home' | 'enquiry' | 'bespoke' | 'sustainability' | 'journal' | 'projects' | 'hospitality';
 
 export default function SiteFooter({ tone = 'forest' }: { tone?: FooterTone }) {
   const values = useSiteContentMap();
   const collections = useSiteCollectionsMap();
+  const hospitalityPearl = tone === 'hospitality' && values['hospitality.background'] === 'pearl';
   const content = (id: string, fallback: string) => values[id] ?? fallback;
   const brandName = content('brand.logo.alt', 'OKNO Modhomes') || 'OKNO Modhomes';
   const copyright = content('footer.bottom.copyright', '© {year} OKNO Modhomes').replaceAll('{year}', String(new Date().getFullYear()));
@@ -43,7 +44,7 @@ export default function SiteFooter({ tone = 'forest' }: { tone?: FooterTone }) {
               {tone === 'enquiry' ? <>
                 <span className={styles.enquiryLogoDesktop}><OknoLogo tone="light" /></span>
                 <span className={styles.enquiryLogoMobile}><OknoLogo tone="dark" /></span>
-              </> : <OknoLogo tone={tone === 'bespoke' ? 'dark' : 'light'} />}
+              </> : <OknoLogo tone={tone === 'bespoke' || hospitalityPearl ? 'dark' : 'light'} />}
             </Link>
             <p className={styles.brandLine} data-type-field={"footer.brand.line"}>{content('footer.brand.line', 'Homes for rare places.')}</p>
             <nav className={styles.socialLinks} aria-label={content('footer.social.navigation-label', 'Social media')}>

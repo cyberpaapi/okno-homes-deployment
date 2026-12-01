@@ -36,6 +36,8 @@ describe('SiteFrame footer placement', () => {
     ['/journal', 'journal'],
     ['/journal/compact-site', 'journal'],
     ['/projects', 'projects'],
+    ['/hospitality', 'hospitality'],
+    ['/testimonials', 'forest'],
     ['/about', 'forest'],
     ['/process', 'forest'],
   ])('selects the %s footer surface', (pathname, tone) => {

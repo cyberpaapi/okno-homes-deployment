@@ -1,8 +1,9 @@
 .section {
   position: relative;
   padding: clamp(64px, 8vw, 112px) 0 clamp(48px, 6vw, 80px);
-  border-top: 1px solid rgb(167 187 176 / 12%);
-  background: linear-gradient(180deg, rgb(12 22 15 / 92%), #121913 32%, #141713);
+  /* Retain the existing section dimensions while the page's Silk flows through. */
+  border-top: 1px solid transparent;
+  background: transparent;
   color: #eef3ed;
 }
 

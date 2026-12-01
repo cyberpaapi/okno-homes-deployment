@@ -266,3 +266,31 @@
 @media (prefers-reduced-motion: reduce) {
   .linkGroup a, .socialLinks a { transition: none; }
 }
+
+/* Hospitality's existing fixed field continues under its footer. Position the
+   footer content above that field instead of letting the field wash over it. */
+.footer[data-tone="hospitality"] {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.footer[data-tone="hospitality"] .footerMain { border-top-color: transparent; }
+.footer[data-tone="hospitality"] .footerBottom {
+  border-top-color: transparent;
+  background: transparent;
+}
+
+/* Derive first-paint contrast from the page's rendered theme as well as the
+   CMS-driven logo choice, including unsaved iframe previews. */
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] { color: #20372c; }
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .brandLine,
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .linkGroup h2,
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .footerBottomInner { color: #344b3c; }
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .socialLinks a {
+  color: #20372c;
+  border-color: rgb(32 55 44 / 35%);
+}
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .socialLinks img { filter: none; }
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .footerLogo img { filter: brightness(0); }
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] a:hover { color: #59401b; }
+:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] a:focus-visible { outline-color: #254b37; }
