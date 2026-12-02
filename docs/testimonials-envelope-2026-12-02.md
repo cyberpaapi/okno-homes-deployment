@@ -30,3 +30,9 @@ Native quote scrolling has its own isolated paint context inside the opposing 3D
 The owner’s latest reading direction retains diagonal flips and adds a visible front-to-side-to-back transfer. Measured clear horizontal space budgets both the wider desktop spread and each side arc. Narrow screens use gentle uniform depth scaling with vertical centre compensation, keeping the sheet contained and avoiding upward ejection. The old outgoing bend-driven Z wiggle is removed. The back seating and thin handoff remain continuous and reversible; stronger static stock/print grain preserves the website’s material palette.
 
 Mobile review intervals spend more document travel on each transfer while the responsive shared spring remains unchanged; desktop reading distance is preserved. This separates slower choreography from input lag.
+
+## Release stability correction — 2 December 2026
+
+Long-review text has its own compositor plane inside the opposing postcard faces so native touch scrolls the paper text correctly. The existing diagonal turn and side-to-back stack remain intact. During document or nested review scrolling, the testimonials silk uses its existing pause control to retain the current canvas frame, then resumes 500 ms after scrolling settles; the canvas and renderer are not replaced. Reduced motion and menu pause behavior remain unchanged.
+
+Validation: 212 scoped tests across 17 files, production build and scoped lint pass. Fresh browser acceptance and hosted release evidence are maintained outside the repository; simulated viewport checks do not certify physical devices or production CMS storage.
