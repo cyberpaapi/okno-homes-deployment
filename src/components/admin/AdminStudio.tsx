@@ -434,6 +434,7 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
       : fallbackCollections[definition.id] ?? [];
     const changed = JSON.stringify(items) !== JSON.stringify(persisted);
     return <div className={styles.collectionSection} key={definition.id}>
+      {definition.id === testimonialCollectionId && <p className={styles.fieldHelp}>The first three reviews become envelope letters that flip into a layered postcard deck. Scroll or use Previous and Next to read every review in collection order. Reorder the collection to change both.</p>}
       {definition.id === pricingCollection
         ? <ConfiguratorPrices items={items} roster={collectionFor(collectionDefinitionsForPage("signature").find(d => d.id === "signature.models")!)} plans={collectionFor(collectionDefinitionsForPage("signature").find(d => d.id === "signature.plans")!)} disabled={busy || !snapshot} onChange={updated => setLocalCollections(previous => ({ ...previous, [pricingCollection]: updated }))} />
         : definition.id === "journal.articles"
@@ -575,7 +576,7 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
     finally { setBusy(false); }
   }
 
-  return <div className={styles.studio} data-admin-studio>
+  return <div className={styles.studio} data-admin-studio data-admin-page={page.id}>
     <aside className={styles.sidebar} aria-label="Website page hierarchy">
       <div className={styles.brand}><span className={styles.brandMark}>OKNO</span><span>CONTENT STUDIO</span></div>
       <div className={styles.version}>Final Showcase <strong>2026-10-05</strong></div>

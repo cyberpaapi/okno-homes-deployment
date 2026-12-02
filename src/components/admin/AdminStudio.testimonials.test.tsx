@@ -39,16 +39,38 @@ function latestPreview(post: ReturnType<typeof collectionFrame>['post']) {
 describe('Testimonials content studio', () => {
   it('offers mapped page copy, disclosure choice, six review records and only real typography roles', () => {
     render(<AdminStudio />); navigate('Testimonials');
+    expect(document.querySelector('[data-admin-studio]')).toHaveAttribute('data-admin-page', 'testimonials');
     expect(control('testimonials.heading')).toHaveValue('Testimonials');
+    expect(control('testimonials.read-label')).toHaveValue('Read the stories');
+    expect(screen.getByText('Envelope introduction')).toBeInTheDocument();
+    expect(screen.getByText('Letters and photo postcards')).toBeInTheDocument();
+    expect(screen.getByText('The first three reviews become envelope letters that flip into a layered postcard deck. Scroll or use Previous and Next to read every review in collection order. Reorder the collection to change both.')).toBeInTheDocument();
     expect(control('testimonials.closing.enquiry-label')).toHaveValue('Talk to OKNO');
     expect(control('testimonials.disclosure.visibility')).toHaveRole('radiogroup');
-    expect(control('testimonials.disclosure.visibility')).toHaveAccessibleName('Show fictional-content disclosure');
+    expect(control('testimonials.disclosure.visibility')).toHaveAccessibleName('Preview/demo notice on published testimonials');
+    expect(screen.getByText('Preview/demo notice on website')).toBeInTheDocument();
+    expect(within(control('testimonials.disclosure.visibility')).getByRole('radio', { name: 'Shown' })).toHaveAttribute('aria-checked', 'true');
     expect(document.querySelectorAll('input[id^="testimonials.reviews-"][id$="-name"]')).toHaveLength(6);
     expect(control('testimonials.reviews-weekend-retreat-quote')).toHaveRole('textbox');
     expect(control('testimonials.reviews-weekend-retreat-quote').tagName).toBe('TEXTAREA');
     expect(control('typography.section.testimonials.reviews.body-size')).toHaveRole('spinbutton');
     expect(document.getElementById('typography.section.testimonials.reviews.display-size')).toBeNull();
     expect(screen.getByText('Add review', { selector: 'button' })).toBeDisabled();
+  });
+  it('previews every envelope and closing text field through the exact testimonial frame', async () => {
+    render(<AdminStudio passwordless />);
+    await act(async () => {});
+    navigate('Testimonials');
+    const { frame, post } = collectionFrame();
+    fireEvent.load(frame);
+    const page = adminPages.find(page => page.id === 'testimonials')!;
+    for (const field of page.sections.flatMap(section => section.fields).filter(field => field.kind === 'text')) {
+      const updated = `Edited ${field.label}`;
+      fireEvent.change(control(field.id), { target: { value: updated } });
+      expect(latestPreview(post).values[field.id]).toBe(updated);
+      expect(post.mock.calls.at(-1)?.[1]).toBe(new URL(frame.src).origin);
+    }
+    expect(vi.mocked(fetch).mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
   });
   it('edits review content, uploads an image and previews the disclosure choice through existing controls', async () => {
     render(<AdminStudio passwordless />);
@@ -73,6 +95,8 @@ describe('Testimonials content studio', () => {
     const disclosure = control('testimonials.disclosure.visibility');
     fireEvent.click(within(disclosure).getByRole('radio', { name: 'Hidden' }));
     expect(latestPreview(post).values['testimonials.disclosure.visibility']).toBe('hidden');
+    fireEvent.click(within(disclosure).getByRole('radio', { name: 'Shown' }));
+    expect(latestPreview(post).values['testimonials.disclosure.visibility']).toBe('shown');
     expect(vi.mocked(fetch).mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
   });
   it('adds, removes, undoes and reorders review records without saving canonical content', async () => {
@@ -85,6 +109,13 @@ describe('Testimonials content studio', () => {
     item.open = true;
     fireEvent.click(within(item).getByRole('button', { name: 'Move down' }));
     expect(latestPreview(post).collections[testimonialCollectionId].slice(0, 2).map(item => item.id)).toEqual(['family-space', 'weekend-retreat']);
+    fireEvent.click(within(item).getByRole('button', { name: 'Move up' }));
+    expect(latestPreview(post).collections[testimonialCollectionId].slice(0, 3).map(item => item.id)).toEqual(initialTestimonialItems.slice(0, 3).map(item => item.id));
+    fireEvent.click(within(item).getByRole('button', { name: 'Duplicate' }));
+    expect(latestPreview(post).collections[testimonialCollectionId].slice(0, 3).map(item => item.id)).toEqual(['weekend-retreat', 'weekend-retreat-copy', 'family-space']);
+    const duplicated = control('testimonials.reviews-weekend-retreat-copy-quote').closest('details')!;
+    duplicated.open = true;
+    fireEvent.click(within(duplicated).getByRole('button', { name: 'Remove' }));
     fireEvent.click(within(item).getByRole('button', { name: 'Remove' }));
     expect(document.getElementById('testimonials.reviews-weekend-retreat-name')).toBeNull();
     fireEvent.click(screen.getByText('Undo', { selector: 'button' }));
