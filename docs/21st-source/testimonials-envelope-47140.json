@@ -1,0 +1,28 @@
+{
+  "id": 47140,
+  "componentId": 27189,
+  "authorUserId": "user_3MPS85HyfmsRY1P3w4xARNnTFKJ",
+  "name": "Envelope Scroll to Open with Ribbon",
+  "demoName": "Envelope Scroll to Open with Ribbon Effect",
+  "description": "A scroll-driven silk ribbon untying, textured paper envelope opening and printed vellum reveal for digital invitations.",
+  "previewUrl": "https://cdn.21st.dev/cathedral/le-invite-scroll-to-unwrap/default/preview.1795517807163-b3b34e16-318f-4207-9a48-8d2b57026840.jpg",
+  "installCommand": "npx shadcn@latest add \"https://21st.dev/r/cathedral/le-invite-scroll-to-unwrap?api_key=$API_KEY_21ST\"",
+  "registryDependencies": {
+    "filesWithRegistry": {},
+    "npmDependencies": {}
+  },
+  "isPublic": true,
+  "registryTeamId": null,
+  "registryUserId": null,
+  "url": "https://21st.dev/@cathedral/components/le-invite-scroll-to-unwrap",
+  "author": "cathedral",
+  "retrieved": "2026-12-02",
+  "popularity": "Search has relevance ranking only; bookmark and download counts not exposed. Selected for scroll-envelope suitability; no absolute popularity rank claimed.",
+  "adaptation": "Folded pocket, two-sided hinged flap, staged extraction and exact static paper texture reused from actual cathedral source. Same review records emerge with cursive lettering, fan, turn orthographically into equal-dimension house-photo/cursive-testimony reverses, and form a layered native document-driven reading deck. Contact shadows, thin edges and restrained crease detail convey paper depth without distorting photos. All records reachable/reversible with document scroll and finite controls; no progress latch. Persistent normal-motion heading and measured footer reserve safe space. Existing CMS IDs/photos/fonts retained; reduced motion uses ordinary natural-height vertical reading. Invitation/ribbon/vellum content omitted. Owner corner-turn refinement: a separate diagonal paper hinge lifts the bottom-left toward the upper/right side, with a moving crease and attached contact shadow; the original same-record front/photo turn and reduced-motion flow remain intact. Latest owner reading adaptation retains the diagonal hinge while transferring the whole front card sideways and behind the stack; measured horizontal room gives a wider desktop spread and a contained uniform-depth mobile arc. Static grain opacity is strengthened without changing the source texture artwork.",
+  "paper_texture": {
+    "asset": "public/testimonials/paper-stock.svg",
+    "source": "Exact decoded --li-paper-texture SVG from retrieved STATIONERY_CSS in cathedral component47140/27189; original artwork unchanged.",
+    "sha256": "821847bb652307dc55910ed0d67aa387ae381f9893af9231d246ed7b0f7f7ade",
+    "adaptation": "CSS paper and subtle printed-photo overlays with pointer-events:none. Original house photo bytes unchanged."
+  }
+}
