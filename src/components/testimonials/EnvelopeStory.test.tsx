@@ -169,6 +169,31 @@ afterEach(() => {
 });
 
 describe('Continuous envelope postcard story', () => {
+  it.each(['detachment', 'unmount', 'effect replacement'] as const)('ignores queued resize measurements after %s', lifecycle => {
+    const observers: QueuedResizeObserver[] = [];
+    class QueuedResizeObserver implements ResizeObserver {
+      readonly observed: Element[] = [];
+      readonly disconnect = vi.fn();
+      constructor(readonly callback: ResizeObserverCallback) { observers.push(this); }
+      observe(element: Element) { this.observed.push(element); }
+      unobserve() {}
+    }
+    vi.stubGlobal('ResizeObserver', QueuedResizeObserver);
+    const view = render(<EnvelopeStory testimonials={testimonials}><StoryContent /></EnvelopeStory>);
+    const observer = observers.find(candidate => candidate.observed.some(element => element.matches('[data-envelope-stage]')))!;
+    expect(observer).toBeDefined();
+    const rectangles = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+    const deliverQueuedResize = () => act(() => observer.callback([], observer));
+
+    if (lifecycle === 'detachment') view.container.remove();
+    else if (lifecycle === 'unmount') view.unmount();
+    else view.rerender(<EnvelopeStory testimonials={testimonials.slice()}><StoryContent /></EnvelopeStory>);
+    if (lifecycle !== 'detachment') expect(observer.disconnect).toHaveBeenCalledOnce();
+    rectangles.mockClear();
+    expect(deliverQueuedResize).not.toThrow();
+    expect(rectangles).not.toHaveBeenCalled();
+  });
+
   it('hydrates the server snapshot into an already-open reduced-motion envelope without hydration errors', async () => {
     const content = <EnvelopeStory testimonials={testimonials}><StoryContent /></EnvelopeStory>;
     reducedMotion = true;

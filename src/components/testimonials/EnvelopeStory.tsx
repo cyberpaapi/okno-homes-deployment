@@ -68,7 +68,12 @@ export default function EnvelopeStory({ testimonials, children, reviewStyle, rea
     const footer = root?.querySelector<HTMLElement>("[data-envelope-footer]");
     const intro = root?.querySelector<HTMLElement>("[data-envelope-intro]");
     if (!root || !stage || !footer || !band.current || !envelope.current) return;
+    let disposed = false;
     const measure = () => {
+      const currentBand = band.current;
+      const currentEnvelope = envelope.current;
+      // A queued ResizeObserver delivery can outlive ref detachment or cleanup.
+      if (disposed || !root.isConnected || !stage.isConnected || !footer.isConnected || !currentBand?.isConnected || !currentEnvelope?.isConnected) return;
       const stageBox = stage.getBoundingClientRect();
       const footerBottom = Number.parseFloat(window.getComputedStyle(footer).bottom) || 0;
       const introBottom = intro ? intro.getBoundingClientRect().bottom - stageBox.top : 230;
@@ -76,7 +81,7 @@ export default function EnvelopeStory({ testimonials, children, reviewStyle, rea
       root.style.setProperty("--envelope-footer-clearance", `${footer.getBoundingClientRect().height + footerBottom + 18}px`);
       root.style.setProperty("--envelope-intro-clearance", `${introBottom + 12}px`);
       root.style.setProperty("--envelope-stage-height", `${stageBox.height}px`);
-      const area = band.current!.getBoundingClientRect();
+      const area = currentBand.getBoundingClientRect();
       root.style.setProperty("--postcard-area-height", `${Math.max(120, area.height)}px`);
       const cardHeight = Math.max(0, Math.min(520, area.height - (area.height < 180 ? 16 : phone ? 28 : 40)));
       const cardWidth = Math.max(0, Math.min(area.width - (area.height < 180 ? 36 : phone ? 32 : 48), area.height < 180 ? 460 : phone ? 350 : cardHeight < 410 ? cardHeight * 1.3 : 560));
@@ -84,7 +89,7 @@ export default function EnvelopeStory({ testimonials, children, reviewStyle, rea
       const sideSpace = Math.max(0, (area.width - cardWidth) / 2);
       root.style.setProperty("--postcard-deck-height", `${cardHeight}px`);
       root.style.setProperty("--postcard-deck-width", `${cardWidth}px`);
-      const pocket = envelope.current!.getBoundingClientRect();
+      const pocket = currentEnvelope.getBoundingClientRect();
       const cards = rail.current?.querySelectorAll<HTMLElement>("[data-testimonial-card]");
       const next = Array.from(cards ?? []).slice(0, 3).map((card, index) => {
         const width = card.offsetWidth || 280;
@@ -124,7 +129,7 @@ export default function EnvelopeStory({ testimonials, children, reviewStyle, rea
     if (track.current) observer?.observe(track.current);
     rail.current?.querySelectorAll<HTMLElement>("[data-testimonial-card]").forEach(card => observer?.observe(card));
     window.addEventListener("resize", measure);
-    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
+    return () => { disposed = true; observer?.disconnect(); window.removeEventListener("resize", measure); };
   }, [testimonials, reducedMotion, phone]);
 
   useEffect(() => {
