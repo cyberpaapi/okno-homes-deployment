@@ -762,15 +762,16 @@ const baseAdminPages: readonly ContentPage[] = [
     ] },
   ] },
   { id: 'testimonials', label: 'Testimonials', href: '/testimonials', sections: [
-    { id: 'introduction', label: 'Page introduction', fields: [
+    { id: 'introduction', label: 'Envelope introduction', fields: [
       { id: 'testimonials.heading', label: 'Page heading', kind: 'text', defaultValue: testimonialPageDefaults.heading },
       { id: 'testimonials.introduction', label: 'Introduction', kind: 'text', defaultValue: testimonialPageDefaults.introduction },
-    ] },
-    { id: 'disclosure', label: 'Preview disclosure', fields: [
-      { id: 'testimonials.disclosure.visibility', label: 'Show fictional-content disclosure', kind: 'choice', defaultValue: 'shown', options: [{ label: 'Shown', value: 'shown' }, { label: 'Hidden', value: 'hidden' }], help: 'Keep shown while reviews are illustrative. Hide explicitly after replacing them with approved customer content; the notice and its spacing are removed together.' },
-      { id: 'testimonials.disclosure.copy', label: 'Disclosure copy', kind: 'text', defaultValue: testimonialPageDefaults.disclosure },
-    ] },
-    { id: 'reviews', label: 'Review collection', fields: [], typography: [], note: 'Add, edit, remove and reorder reviews below. Quote, name and location typography applies to all reviews; individual review style controls are not offered.' },
+      { id: 'testimonials.read-label', label: 'Read stories link label', kind: 'text', defaultValue: 'Read the stories', help: 'Moves to the first photo postcard in the deck. Scroll upward to rebuild the stack and return to the envelope; the destination stays on this page.' },
+    ], note: 'The heading stays visible while the envelope opens. Edit the opening copy here; the first three reviews become letters that flip into photo postcards.' },
+    { id: 'disclosure', label: 'Preview/demo notice on website', fields: [
+      { id: 'testimonials.disclosure.visibility', label: 'Preview/demo notice on published testimonials', kind: 'choice', defaultValue: 'shown', options: [{ label: 'Shown', value: 'shown' }, { label: 'Hidden', value: 'hidden' }], help: 'After replacing sample content with approved real reviews, choose Hidden to remove the public preview/demo warning. Save draft for this setting, then Publish changes to apply it to the published page. Shown remains the default for the existing sample reviews.' },
+      { id: 'testimonials.disclosure.copy', label: 'Preview notice text', kind: 'text', defaultValue: testimonialPageDefaults.disclosure },
+    ], note: 'Set the notice to Shown or Hidden here. This controls the warning line and its spacing; review details and search-indexing settings stay separate.' },
+    { id: 'reviews', label: 'Letters and photo postcards', fields: [], typography: [], note: 'The first three reviews emerge from the envelope and flip into a layered postcard deck. Scrolling down peels the top postcard back to reveal the next review; scrolling upward rebuilds the stack. Previous and Next also move through reviews in collection order. Reorder reviews to choose the opening letters. Shared review typography controls apply to the quote and name/location block below each photo.' },
     { id: 'closing', label: 'Closing invitation', fields: [
       { id: 'testimonials.closing.heading', label: 'Invitation heading', kind: 'text', defaultValue: testimonialPageDefaults.closingHeading },
       { id: 'testimonials.closing.body', label: 'Invitation body', kind: 'text', defaultValue: testimonialPageDefaults.closingBody },

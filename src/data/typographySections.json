@@ -860,7 +860,8 @@
     "scope": "testimonials.introduction",
     "fields": [
       "testimonials.heading",
-      "testimonials.introduction"
+      "testimonials.introduction",
+      "testimonials.read-label"
     ]
   },
   {
