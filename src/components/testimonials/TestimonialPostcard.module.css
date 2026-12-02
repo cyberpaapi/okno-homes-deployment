@@ -1,0 +1,102 @@
+.slot { position: absolute; inset: 0; width: 100%; height: 100%; list-style: none; }
+.card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform-origin: 50% 0; border-radius: 3px; }
+.front,.back { border-radius: 3px; background: linear-gradient(120deg,#edf1e2,#f8f8ed 54%,#d9e4cd); color: #213627; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: inset 0 1px #fffdf3,inset -1px -1px #a0af9566; }
+.front::after,.back::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: url("/testimonials/paper-stock.svg") center / 240px; opacity: .23; mix-blend-mode: multiply; border-radius: inherit; }
+.front { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 8%; overflow: hidden; }
+.slot:nth-child(3n+2) .front,.slot:nth-child(3n+2) .back { background: linear-gradient(120deg,#f0eddf,#fffaf0 54%,#e7dfcc); }
+.slot:nth-child(3n+3) .front,.slot:nth-child(3n+3) .back { background: linear-gradient(120deg,#e6d6c6,#f7e9d7 54%,#dcc8b5); }
+.place { margin: 0; font-family: var(--testimonial-highlight-font,"Manrope OKNO",Arial,sans-serif) !important; font-size: var(--type-size-caption,13px); line-height: 1.4; color: #5d7155; overflow-wrap: anywhere; }
+.frontQuote { flex: 1; min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 0; font-family: var(--testimonial-quote-font,"OKNO Handwriting",cursive) !important; font-size: var(--type-size-body,40px); line-height: 1.2; overflow-wrap: anywhere; }
+.frontName { margin: 0; font-family: var(--testimonial-heading-font,"Manrope OKNO",Arial,sans-serif) !important; font-size: var(--type-size-heading,13px); line-height: 1.5; overflow-wrap: anywhere; }
+.back { position: relative; display: flex; flex-direction: column; height: 100%; margin: 0; overflow: hidden; transform: rotateY(180deg); }
+.card[data-static="true"] .front { display: none; }
+.card[data-static="true"] .back { transform: none; }
+.photo { position: relative; flex: 0 0 53%; height: 53%; min-height: 0; width: 100%; overflow: hidden; background: #c5d4bb; }
+.photo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: url("/testimonials/paper-stock.svg") center / 200px; opacity: .20; mix-blend-mode: soft-light; pointer-events: none; }
+.photo img { object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+/* Isolate the native scroll hit region inside the opposing 3D paper faces. */
+.story { isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20px 24px 22px; overflow: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #7d9572 #e6ecdc; }
+.story:focus-visible { outline: 2px solid #657e58; outline-offset: -4px; }
+.story blockquote { margin: 0 0 16px; font-family: var(--testimonial-quote-font,"OKNO Handwriting",cursive) !important; font-size: var(--type-size-body,36px); line-height: 1.2; overflow-wrap: anywhere; }
+.address { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; border-top: 1px solid #7c927347; }
+.name { margin: 0; font-family: var(--testimonial-heading-font,"Manrope OKNO",Arial,sans-serif) !important; font-size: var(--type-size-heading,13px); line-height: 1.5; overflow-wrap: anywhere; }
+.location { margin: 4px 0 0; font-family: var(--testimonial-highlight-font,"Manrope OKNO",Arial,sans-serif) !important; font-size: var(--type-size-caption,11px); line-height: 1.5; color: #586d50; overflow-wrap: anywhere; }
+.foldedCorner { position: absolute; z-index: 5; left: 0; bottom: 0; width: 18px; height: 18px; background: linear-gradient(45deg,#b8c4ab 0%,#f6f4e7 48%,#e5e8d7 52%); clip-path: polygon(0 0,100% 100%,0 100%); box-shadow: 2px -2px 5px #182a192e; pointer-events: none; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) { .slot[data-active="true"] .card[data-reading="true"]:hover .photo img { transform: scale(1.025); } }
+.slot[data-medium="true"] .photo { flex-basis: 48%; height: 48%; }
+.slot[data-medium="true"] .story { padding: 16px 20px; }
+.slot[data-medium="true"] .story blockquote { font-size: var(--type-size-body,32px); margin-bottom: 12px; }
+.slot[data-medium="true"] .address { padding-top: 6px; }
+.slot[data-compact="true"] .photo { flex-basis: 42%; height: 42%; }
+.slot[data-compact="true"] .story { padding: 10px 14px; }
+.slot[data-compact="true"] .story blockquote { font-size: var(--type-size-body,24px); line-height: 1.2; margin-bottom: 8px; }
+.slot[data-compact="true"] .address { padding-top: 5px; gap: 8px; }
+.slot[data-compact="true"] .name { font-size: var(--type-size-heading,11px); line-height: 1.4; }
+.slot[data-compact="true"] .location { font-size: var(--type-size-caption,9px); line-height: 1.4; margin-top: 3px; }
+.slot[data-compact="true"] .front { padding: 6%; gap: 10px; }
+.slot[data-compact="true"] .frontQuote { font-size: var(--type-size-body,32px); }
+.slot[data-tight="true"] .back { display: grid; grid-template-columns: 40% minmax(0,1fr); }
+.slot[data-tight="true"] .photo { height: 100%; width: 100%; }
+.slot[data-tight="true"] .story { padding: 8px 12px; }
+.slot[data-tight="true"] .story blockquote { font-size: var(--type-size-body,24px); line-height: 1.15; margin-bottom: 6px; }
+.slot[data-tight="true"] .front { padding: 12px 18px; gap: 6px; }
+.slot[data-tight="true"] .frontQuote { font-size: var(--type-size-body,28px); }
+.slot[data-tight="true"] .place,.slot[data-tight="true"] .frontName { font-size: 11px; }
+.slot[data-document-reading="true"] { position: relative; inset: auto; width: 100%; height: auto; }
+.slot[data-document-reading="true"] .card,.slot[data-document-reading="true"] .back { height: auto; }
+.slot[data-document-reading="true"] .photo { flex: none; height: auto; aspect-ratio: 1.38; }
+.slot[data-document-reading="true"] .story { overflow: visible; padding: 22px 24px 26px; }
+.slot[data-document-reading="true"] .story blockquote { font-size: var(--type-size-body,36px); line-height: 1.3; margin-bottom: 22px; }
+@media (prefers-reduced-motion:reduce) { .photo img { transition: none; } }
+
+/* Card-size roles keep default attribution complete in the physical deck. */
+.slot[data-compact="true"]:not([data-tight="true"]) .photo { flex-basis: 50%; height: 50%; }
+.slot[data-compact="true"]:not([data-tight="true"]) .story blockquote { font-size: var(--type-size-body,clamp(26px,calc(var(--postcard-deck-height) * .095),28px)); }
+.slot[data-medium="true"] .photo { flex-basis: 46%; height: 46%; }
+.slot[data-medium="true"] .story { padding: 14px 18px; }
+.slot[data-medium="true"] .story blockquote { font-size: var(--type-size-body,clamp(28px,calc(var(--postcard-deck-height) * .085),32px)); line-height: 1.15; margin-bottom: 10px; }
+.slot[data-medium="true"] .name { font-size: var(--type-size-heading,12px); }
+.slot[data-medium="true"] .location { font-size: var(--type-size-caption,10px); margin-top: 3px; }
+@media (max-width:700px) {
+ .slot[data-document-reading="false"] .photo { flex-basis: 48%; height: 48%; }
+ .slot[data-document-reading="false"] .story { padding: 14px 18px; }
+ .slot[data-document-reading="false"] .story blockquote { font-size: var(--type-size-body,32px); line-height: 1.15; margin-bottom: 10px; }
+ .slot[data-document-reading="false"] .address { padding-top: 6px; gap: 8px; }
+ .slot[data-document-reading="false"] .name { font-size: var(--type-size-heading,12px); }
+ .slot[data-document-reading="false"] .location { font-size: var(--type-size-caption,10px); line-height: 1.4; margin-top: 3px; }
+ .slot[data-compact="true"]:not([data-tight="true"]) .photo { flex-basis: 42%; height: 42%; }
+ .slot[data-compact="true"]:not([data-tight="true"]) .story { padding: 12px 16px; }
+ .slot[data-compact="true"]:not([data-tight="true"]) .story blockquote { font-size: var(--type-size-body,26px); margin-bottom: 8px; }
+ .slot[data-medium="true"] .photo { flex-basis: 44%; height: 44%; }
+ .slot[data-medium="true"] .story blockquote { font-size: var(--type-size-body,28px); }
+ .slot[data-small="true"]:not([data-tight="true"]) .story { padding: 8px 12px; }
+ .slot[data-small="true"]:not([data-tight="true"]) .story blockquote { font-size: var(--type-size-body,22px); margin-bottom: 6px; }
+ .slot[data-small="true"]:not([data-tight="true"]) .address { padding-top: 4px; }
+ .slot[data-small="true"]:not([data-tight="true"]) .name { font-size: var(--type-size-heading,11px); }
+ .slot[data-small="true"]:not([data-tight="true"]) .location { font-size: var(--type-size-caption,9px); line-height: 1.35; }
+}
+
+/* The tight side-by-side face must win over phone-size photo/body defaults. */
+.slot[data-tight="true"][data-document-reading="false"] .back { display: grid; grid-template-columns: 40% minmax(0,1fr); }
+.slot[data-tight="true"][data-document-reading="false"] .photo { flex-basis: auto; height: 100%; aspect-ratio: auto; }
+.slot[data-tight="true"][data-document-reading="false"] .story { padding: 8px 12px; }
+.slot[data-tight="true"][data-document-reading="false"] .story blockquote { font-size: var(--type-size-body,24px); line-height: 1.15; margin-bottom: 6px; }
+.slot[data-tight="true"][data-document-reading="false"] .address { padding-top: 5px; gap: 8px; }
+.slot[data-tight="true"][data-document-reading="false"] .name { font-size: var(--type-size-heading,11px); line-height: 1.4; }
+.slot[data-tight="true"][data-document-reading="false"] .location { font-size: var(--type-size-caption,9px); line-height: 1.4; margin-top: 3px; }
+
+/* The corner hinge surrounds the face flip, so its diagonal is in the visible
+   postcard's coordinates. Only the outer card owns stacking between sheets. */
+.cornerHinge,.faceTurn { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; border-radius: inherit; }
+.cornerHinge { transform-origin: 100% 100%; }
+.faceTurn { transform-origin: 50% 0; }
+.shadowPlane { position: absolute; inset: 0; border-radius: 3px; pointer-events: none; transform: translateZ(-.4px); }
+.contactShadow { box-shadow: 0 1px 6px rgb(2 13 5 / .18); }
+.liftShadow { box-shadow: 0 8px 20px rgb(2 13 5 / .24); }
+.crease { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.slot[data-tight="true"] .liftShadow { box-shadow: 0 3px 8px rgb(2 13 5 / .24); }
+.slot[data-document-reading="true"] .cornerHinge,.slot[data-document-reading="true"] .faceTurn { height: auto; }
+
+/* Leave room for default attribution without spending it on empty padding. */
+.slot[data-document-reading="false"][data-compact="true"]:not([data-tight="true"]) .story { padding-bottom: 8px; }
+.slot[data-document-reading="false"][data-compact="true"]:not([data-tight="true"]) .story blockquote { margin-bottom: 4px; }
