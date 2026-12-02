@@ -32,7 +32,7 @@ export const collectionDefinitions: readonly CollectionDefinition[] = [
   {
     id: 'testimonials.reviews', pageId: 'testimonials', label: 'Testimonials', itemLabel: 'review', maxItems: 100,
     fields: [
-      { key: 'image', label: 'Review image', kind: 'image', required: true },
+      { key: 'image', label: 'Review image', kind: 'image', required: true, help: 'The photograph revealed when a letter flips into a postcard. Its quote and name/location block appear below the image.' },
       { key: 'imageAlt', label: 'Image description', kind: 'text', required: true },
       { key: 'quote', label: 'Quote', kind: 'text', required: true },
       { key: 'name', label: 'Name', kind: 'text', required: true },
