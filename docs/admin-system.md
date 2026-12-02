@@ -1,8 +1,18 @@
 # Admin system — active implementation record
 
+## One draft preview and explicit publication states — 2 December 2026
+
+The editor now has one **Draft site preview** tab. Page content has no side or bottom page iframe; opening the preview sends the latest unsaved values and saved drafts through the existing trusted origin/window handshake. Returning to content or another editor page preserves local choices. Slow-preview recovery starts only while the preview tab is open, and a healthy ready signal suppresses the timeout notice. **Open published page** opens the public route without local preview changes.
+
+Disconnected scalar fields say **Preview only · published content not loaded** or **Unsaved change · preview only**. A connected snapshot distinguishes **Unsaved change · Save draft**, **Saved draft · not published**, and **Matches published content**. The editor does not claim a disconnected default matches live content. Hospitality's existing Opening → Page background choice explains the Pearl video and Forest silk options and points to the dedicated preview.
+
+To change the public page, connect the editor with its configured access, **Save draft** for the changed field, then **Publish**. Saving stages private content; publishing sends only saved drafts. Later unsaved edits remain in this tab. Disconnected Save/Publish controls remain disabled. Existing authentication, storage, revision checks and publication API semantics are unchanged. No credentials, environment, CMS storage or hosted content are written in this correction. The observed hosted connection error identifies missing server authentication configuration before any storage read; it does not establish storage availability or absence.
+
+Behavioral regression coverage uses local fetch/message fixtures: unsaved Pearl survives tab/page switching and reaches the sole preview, untrusted readiness is rejected, hidden previews produce no timeout notice, Save stages the chosen Pearl value, and Publish excludes a later unsaved Forest choice. These checks do not establish hosted save/publish or persistence. Integrated production build, fresh browser verification and release are owned by the orchestrator.
+
 ## Continuous GetLayers Hospitality background — 2 December 2026
 
-Hospitality → Opening → Page background retains `hospitality.background` and the existing forest/pearl values. Pearl now names the licensed GetLayers Pearl Iridescent Silk video instead of the prior custom shader palette. Both choices use a single continuous page backdrop, including a Hospitality-specific footer treatment that follows the pearl/forest selection and retains readable directory links. Existing unsaved inline/full-page preview transport and save/publish controls remain in place; no stored value, authentication or storage configuration is changed. Source and delivery details are in [the background record](hospitality-continuous-pearl-2026-12-02.md).
+Hospitality → Opening → Page background retains `hospitality.background` and the existing forest/pearl values. Pearl now names the licensed GetLayers Pearl Iridescent Silk video instead of the prior custom shader palette. Both choices use a single continuous page backdrop, including a Hospitality-specific footer treatment that follows the pearl/forest selection and retains readable directory links. Unsaved preview transport and save/publish controls remain in place; the later same-day entry above consolidates preview presentation into one dedicated tab. No stored value, authentication or storage configuration is changed. Source and delivery details are in [the background record](hospitality-continuous-pearl-2026-12-02.md).
 
 ## Published testimonial preview-notice control — 2 December 2026
 

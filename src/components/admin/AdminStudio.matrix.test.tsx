@@ -104,11 +104,13 @@ describe('admin matrix registry boundaries', () => {
     expect(destination).toHaveAccessibleName(/destination/i);
     expect(action.value).toBe(label);
     expect(destination.value).toBe(href);
-    const frame = container.querySelector('iframe')!;
-    const preview = vi.spyOn(frame.contentWindow!, 'postMessage');
     const draftHref = `${href}${href.includes('?') ? '&' : '?'}source=draft`;
     fireEvent.change(action, { target: { value: 'Draft enquiry' } });
     fireEvent.change(destination, { target: { value: draftHref } });
+    fireEvent.click(container.querySelector('#admin-site-tab')!);
+    const frame = container.querySelector('iframe')!;
+    const preview = vi.spyOn(frame.contentWindow!, 'postMessage');
+    fireEvent.load(frame);
     expect(preview).toHaveBeenLastCalledWith(expect.objectContaining({
       type: PREVIEW_UPDATE,
       values: expect.objectContaining({ [`${prefix}.action`]: 'Draft enquiry', [`${prefix}.action-href`]: draftHref }),
@@ -121,16 +123,24 @@ describe('admin matrix registry boundaries', () => {
     selectPage(container, registeredPages.find(page => page.id === 'hospitality')!);
     const group = container.querySelector('[id="hospitality.background"]')!;
     const radios = Array.from(group.querySelectorAll<HTMLButtonElement>('button[role="radio"]'));
-    const frame = container.querySelector('iframe')!;
-    const preview = vi.spyOn(frame.contentWindow!, 'postMessage');
     expect(radios[0]).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(radios[1]);
     expect(radios[1]).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(container.querySelector('#admin-site-tab')!);
+    const frame = container.querySelector('iframe')!;
+    const preview = vi.spyOn(frame.contentWindow!, 'postMessage');
+    fireEvent.load(frame);
     expect(preview).toHaveBeenLastCalledWith(expect.objectContaining({ type: PREVIEW_UPDATE, values: expect.objectContaining({ 'hospitality.background': 'pearl' }) }), new URL(frame.src).origin);
-    fireEvent.keyDown(radios[1], { key: 'Home' });
-    expect(radios[0]).toHaveFocus();
-    expect(radios[0]).toHaveAttribute('aria-checked', 'true');
-    expect(preview).toHaveBeenLastCalledWith(expect.objectContaining({ type: PREVIEW_UPDATE, values: expect.objectContaining({ 'hospitality.background': 'forest' }) }), new URL(frame.src).origin);
+    fireEvent.click(container.querySelector('#admin-content-tab')!);
+    const restoredRadios = Array.from(container.querySelectorAll<HTMLButtonElement>('[id="hospitality.background"] button[role="radio"]'));
+    fireEvent.keyDown(restoredRadios[1], { key: 'Home' });
+    expect(restoredRadios[0]).toHaveFocus();
+    expect(restoredRadios[0]).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(container.querySelector('#admin-site-tab')!);
+    const restoredFrame = container.querySelector('iframe')!;
+    const restoredPreview = vi.spyOn(restoredFrame.contentWindow!, 'postMessage');
+    fireEvent.load(restoredFrame);
+    expect(restoredPreview).toHaveBeenLastCalledWith(expect.objectContaining({ type: PREVIEW_UPDATE, values: expect.objectContaining({ 'hospitality.background': 'forest' }) }), new URL(restoredFrame.src).origin);
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
@@ -147,7 +157,7 @@ describe('admin matrix registry boundaries', () => {
 });
 
 describe.each(selectablePages.map(page => ({ page, id: page.id })))('admin matrix $id', ({ page }) => {
-  it('selects the page with the matching heading and both draft preview targets', () => {
+  it('selects the page with its matching published link and sole dedicated draft preview', () => {
     const { container } = render(<AdminStudio />);
     selectPage(container, page);
     expect(container.querySelector('main h1')?.textContent).toBe(page.label);
@@ -159,14 +169,14 @@ describe.each(selectablePages.map(page => ({ page, id: page.id })))('admin matri
       expect(frames[0]).toHaveAttribute('loading', 'eager');
       expect(frames[0]).toHaveAttribute('allow', 'autoplay; fullscreen');
     };
-    assertFrame(`${page.label} draft preview`);
+    expect(container.querySelector('iframe')).not.toBeInTheDocument();
     const openPage = container.querySelector<HTMLAnchorElement>('main header a')!;
     expect(openPage.href).toBe(new URL(page.href, window.location.origin).href);
     fireEvent.click(container.querySelector('#admin-site-tab')!);
     assertFrame(`${page.label} draft site preview`);
     expect(container.querySelector('#admin-site-tab')).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(container.querySelector('#admin-content-tab')!);
-    assertFrame(`${page.label} draft preview`);
+    expect(container.querySelector('iframe')).not.toBeInTheDocument();
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 

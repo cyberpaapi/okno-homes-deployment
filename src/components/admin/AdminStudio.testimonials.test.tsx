@@ -20,7 +20,7 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.documentElement.removeAttribute('data-site-typography'); });
 
 function navigate(name: string) {
-  const hierarchy = screen.getByLabelText('Website page hierarchy');
+  const hierarchy = document.querySelector('aside[aria-label="Website page hierarchy"]')!;
   fireEvent.click(within(hierarchy).getByRole('button', { name: new RegExp(`^${name}\\d+`) }));
 }
 function control(id: string) {
@@ -28,12 +28,19 @@ function control(id: string) {
   expect(field, `Missing editor control ${id}`).not.toBeNull();
   return field;
 }
-function collectionFrame() {
-  const frame = screen.getByTitle('Testimonials draft preview') as HTMLIFrameElement;
-  return { frame, post: vi.spyOn(frame.contentWindow!, 'postMessage') };
-}
-function latestPreview(post: ReturnType<typeof collectionFrame>['post']) {
-  return [...post.mock.calls].reverse().find(([message]) => message.type === 'OKNO_CMS_PREVIEW')?.[0] as { values: Record<string, string>; collections: Record<string, typeof initialTestimonialItems> };
+function latestPreview(title = 'Testimonials draft site preview', field?: { id: string; value: string }) {
+  fireEvent.click(document.getElementById('admin-site-tab')!);
+  const frame = screen.getByTitle(title) as HTMLIFrameElement;
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage');
+  fireEvent.load(frame);
+  const messages = [...post.mock.calls].reverse();
+  if (field) {
+    expect(messages[0]?.[1]).toBe(new URL(frame.src).origin);
+    expect(messages[0]?.[0].values[field.id]).toBe(field.value);
+  }
+  const latest = [...post.mock.calls].reverse().find(([message]) => message.type === 'OKNO_CMS_PREVIEW')?.[0] as { values: Record<string, string>; collections: Record<string, typeof initialTestimonialItems> };
+  fireEvent.click(document.getElementById('admin-content-tab')!);
+  return latest;
 }
 
 describe('Testimonials content studio', () => {
@@ -61,14 +68,11 @@ describe('Testimonials content studio', () => {
     render(<AdminStudio passwordless />);
     await act(async () => {});
     navigate('Testimonials');
-    const { frame, post } = collectionFrame();
-    fireEvent.load(frame);
     const page = adminPages.find(page => page.id === 'testimonials')!;
     for (const field of page.sections.flatMap(section => section.fields).filter(field => field.kind === 'text')) {
       const updated = `Edited ${field.label}`;
       fireEvent.change(control(field.id), { target: { value: updated } });
-      expect(latestPreview(post).values[field.id]).toBe(updated);
-      expect(post.mock.calls.at(-1)?.[1]).toBe(new URL(frame.src).origin);
+      expect(latestPreview('Testimonials draft site preview', { id: field.id, value: updated }).values[field.id]).toBe(updated);
     }
     expect(vi.mocked(fetch).mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
   });
@@ -77,16 +81,14 @@ describe('Testimonials content studio', () => {
     await act(async () => {});
     expect(screen.getByText('Editor connected.')).toBeInTheDocument();
     navigate('Testimonials');
-    const { frame, post } = collectionFrame();
-    fireEvent.load(frame);
     const quote = control('testimonials.reviews-weekend-retreat-quote');
     fireEvent.change(quote, { target: { value: 'An edited fixture quote.' } });
     fireEvent.change(control('testimonials.reviews-weekend-retreat-name'), { target: { value: 'Fixture name' } });
     fireEvent.change(control('testimonials.reviews-weekend-retreat-locationLine1'), { target: { value: 'Fixture town' } });
     fireEvent.change(control('testimonials.reviews-weekend-retreat-locationLine2'), { target: { value: 'Fixture district' } });
     fireEvent.change(control('testimonials.reviews-weekend-retreat-imageAlt'), { target: { value: 'Fixture image description' } });
-    expect(latestPreview(post).collections[testimonialCollectionId][0].fields).toMatchObject({ quote: 'An edited fixture quote.', name: 'Fixture name', locationLine1: 'Fixture town', locationLine2: 'Fixture district', imageAlt: 'Fixture image description' });
-    const item = quote.closest('details')!;
+    expect(latestPreview().collections[testimonialCollectionId][0].fields).toMatchObject({ quote: 'An edited fixture quote.', name: 'Fixture name', locationLine1: 'Fixture town', locationLine2: 'Fixture district', imageAlt: 'Fixture image description' });
+    const item = control('testimonials.reviews-weekend-retreat-quote').closest('details')!;
     item.open = true;
     const imageInput = item.querySelector('input[type="file"]')!;
     await act(async () => { fireEvent.change(imageInput, { target: { files: [new File(['fixture'], 'house.webp', { type: 'image/webp' })] } }); });
@@ -94,35 +96,40 @@ describe('Testimonials content studio', () => {
     expect(control('testimonials.reviews-weekend-retreat-image')).toHaveValue('/assets/projects/real-v1/lakewood-01.webp');
     const disclosure = control('testimonials.disclosure.visibility');
     fireEvent.click(within(disclosure).getByRole('radio', { name: 'Hidden' }));
-    expect(latestPreview(post).values['testimonials.disclosure.visibility']).toBe('hidden');
-    fireEvent.click(within(disclosure).getByRole('radio', { name: 'Shown' }));
-    expect(latestPreview(post).values['testimonials.disclosure.visibility']).toBe('shown');
+    expect(latestPreview().values['testimonials.disclosure.visibility']).toBe('hidden');
+    const restoredDisclosure = control('testimonials.disclosure.visibility');
+    fireEvent.click(within(restoredDisclosure).getByRole('radio', { name: 'Shown' }));
+    expect(latestPreview().values['testimonials.disclosure.visibility']).toBe('shown');
     expect(vi.mocked(fetch).mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
   });
   it('adds, removes, undoes and reorders review records without saving canonical content', async () => {
     render(<AdminStudio passwordless />);
     await act(async () => {});
     navigate('Testimonials');
-    const { frame, post } = collectionFrame();
-    fireEvent.load(frame);
     const item = control('testimonials.reviews-weekend-retreat-quote').closest('details')!;
     item.open = true;
     fireEvent.click(within(item).getByRole('button', { name: 'Move down' }));
-    expect(latestPreview(post).collections[testimonialCollectionId].slice(0, 2).map(item => item.id)).toEqual(['family-space', 'weekend-retreat']);
-    fireEvent.click(within(item).getByRole('button', { name: 'Move up' }));
-    expect(latestPreview(post).collections[testimonialCollectionId].slice(0, 3).map(item => item.id)).toEqual(initialTestimonialItems.slice(0, 3).map(item => item.id));
-    fireEvent.click(within(item).getByRole('button', { name: 'Duplicate' }));
-    expect(latestPreview(post).collections[testimonialCollectionId].slice(0, 3).map(item => item.id)).toEqual(['weekend-retreat', 'weekend-retreat-copy', 'family-space']);
+    expect(latestPreview().collections[testimonialCollectionId].slice(0, 2).map(item => item.id)).toEqual(['family-space', 'weekend-retreat']);
+    const movedItem = control('testimonials.reviews-weekend-retreat-quote').closest('details')!;
+    movedItem.open = true;
+    fireEvent.click(within(movedItem).getByRole('button', { name: 'Move up' }));
+    expect(latestPreview().collections[testimonialCollectionId].slice(0, 3).map(item => item.id)).toEqual(initialTestimonialItems.slice(0, 3).map(item => item.id));
+    const restoredItem = control('testimonials.reviews-weekend-retreat-quote').closest('details')!;
+    restoredItem.open = true;
+    fireEvent.click(within(restoredItem).getByRole('button', { name: 'Duplicate' }));
+    expect(latestPreview().collections[testimonialCollectionId].slice(0, 3).map(item => item.id)).toEqual(['weekend-retreat', 'weekend-retreat-copy', 'family-space']);
     const duplicated = control('testimonials.reviews-weekend-retreat-copy-quote').closest('details')!;
     duplicated.open = true;
     fireEvent.click(within(duplicated).getByRole('button', { name: 'Remove' }));
-    fireEvent.click(within(item).getByRole('button', { name: 'Remove' }));
+    const originalItem = control('testimonials.reviews-weekend-retreat-quote').closest('details')!;
+    originalItem.open = true;
+    fireEvent.click(within(originalItem).getByRole('button', { name: 'Remove' }));
     expect(document.getElementById('testimonials.reviews-weekend-retreat-name')).toBeNull();
     fireEvent.click(screen.getByText('Undo', { selector: 'button' }));
     expect(control('testimonials.reviews-weekend-retreat-name')).toHaveValue(initialTestimonialItems[0].fields.name);
     fireEvent.click(screen.getByText('Add review', { selector: 'button' }));
     expect(control('testimonials.reviews-new-review-name')).toHaveValue('');
-    expect(latestPreview(post).collections[testimonialCollectionId]).toHaveLength(7);
+    expect(latestPreview().collections[testimonialCollectionId]).toHaveLength(7);
     expect(vi.mocked(fetch).mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
   });
   it('restores all nine plan typography editors without scalar duplicates or unsupported roles', () => {
@@ -141,10 +148,8 @@ describe('Testimonials content studio', () => {
     await act(async () => {});
     navigate('Signature models');
     const field = control('typography.section.signature.forza-plan-1.caption-size');
-    const frame = screen.getByTitle('Signature models draft preview') as HTMLIFrameElement;
-    const post = vi.spyOn(frame.contentWindow!, 'postMessage');
     fireEvent.change(field, { target: { value: '26' } });
-    cms.values = latestPreview(post).values;
+    cms.values = latestPreview('Signature models draft site preview').values;
     expect(cms.values['typography.section.signature.forza-plan-1.caption-size']).toBe('26');
   });
   it('applies the restored plan caption setting to the actual public Signature plan node', () => {

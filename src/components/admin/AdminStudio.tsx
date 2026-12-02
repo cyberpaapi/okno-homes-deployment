@@ -220,8 +220,8 @@ function SegmentedChoice({ field, value, onChange, disabled }: { field: ContentF
   </div>;
 }
 
-function FieldEditor({ field, value, published, changed, busy, onChange, onSave, onUpload, homeVariants, journalPress }: {
-  field: ContentField; value: string; published: string; changed: boolean; busy: boolean;
+function FieldEditor({ field, value, published, status, changed, busy, onChange, onSave, onUpload, homeVariants, journalPress }: {
+  field: ContentField; value: string; published: string | undefined; status: string; changed: boolean; busy: boolean;
   onChange: (value: string) => void; onSave: () => void; onUpload: (file: File) => void; homeVariants?: ContentItem[]; journalPress?: ContentItem[];
 }) {
   const Icon = field.kind === "video" ? Film : field.kind === "image" ? FileImage : Type;
@@ -229,7 +229,7 @@ function FieldEditor({ field, value, published, changed, busy, onChange, onSave,
   const invalidDayRange = /^process\.(?:details\.phase-[1-5]|stage-[a-z-]+)\.days$/.test(field.id) && Boolean(value.trim()) && !parseProcessDayRange(value);
   return <div className={styles.field}>
     <div className={styles.fieldHeading}><Icon size={17} aria-hidden="true" /><div><label id={`${field.id}-label`} htmlFor={field.kind === "choice" && !field.id.startsWith("typography.") && field.id !== "home.publishing.hero" ? undefined : field.id}>{field.label}</label><small>{field.id === "home.publishing.hero" || field.id === "journal.hero.featured-id" ? "Choice" : field.kind === "text" ? "Text" : field.kind === "image" ? "Image" : field.kind === "video" ? "Video" : "Choice"}</small></div></div>
-    {field.help && <p className={styles.fieldHelp}>{field.help}</p>}
+    {(field.help || field.id === "hospitality.background") && <p className={styles.fieldHelp}>{field.id === "hospitality.background" ? "Pearl shows the white iridescent video; Forest keeps the green silk. Check your choice in Draft site preview." : field.help}</p>}
     <div className={styles.fieldBody}>
       {field.id === "home.publishing.hero" ? <select id={field.id} value={value} onChange={event => onChange(event.target.value)} disabled={busy}>{homeVariants?.map(item => <option key={item.id} value={item.id}>{item.fields.name || item.id}</option>)}</select> : field.id === "journal.hero.featured-id" ? <select id={field.id} value={value} onChange={event => onChange(event.target.value)} disabled={busy}>
         {value !== "none" && !shownJournalPress?.some(item => item.id === value) && <option value={value}>Selected story hidden or removed · choose a replacement</option>}
@@ -242,7 +242,7 @@ function FieldEditor({ field, value, published, changed, busy, onChange, onSave,
         <MediaDropzone field={field} onUploaded={onUpload} busy={busy} />
         <input id={field.id} className={styles.pathInput} value={value} onChange={event => onChange(event.target.value)} aria-label={`${field.label} local path`} />
       </>}
-      <div className={styles.fieldFooter}><span className={invalidDayRange ? styles.fieldWarning : undefined}>{invalidDayRange ? value === published ? "Saved range is invalid; the website shows the original until corrected." : "Invalid range; correct it before saving." : value === published ? "Matches live site" : "Unpublished change"}</span><div className={styles.fieldActions}><ActionButton variant="quiet" disabled={value === field.defaultValue || busy} onClick={() => onChange(field.defaultValue)} type="button">Use original</ActionButton><ActionButton variant="secondary" disabled={!changed || busy} onClick={onSave} type="button"><Save size={15} /> Save draft</ActionButton></div></div>
+      <div className={styles.fieldFooter}><span className={invalidDayRange ? styles.fieldWarning : undefined}>{invalidDayRange ? value === published ? "Saved range is invalid; the website shows the original until corrected." : "Invalid range; correct it before saving." : status}</span><div className={styles.fieldActions}><ActionButton variant="quiet" disabled={value === field.defaultValue || busy} onClick={() => onChange(field.defaultValue)} type="button">Use original</ActionButton><ActionButton variant="secondary" disabled={!changed || busy} onClick={onSave} type="button"><Save size={15} /> Save draft</ActionButton></div></div>
     </div>
   </div>;
 }
@@ -305,6 +305,7 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
   }, [sendPreview, siteOrigin]);
   useEffect(() => { sendPreview(); }, [sendPreview, view, selectedId]);
   useEffect(() => {
+    if (view !== "site") return;
     const ready = (event: MessageEvent) => {
       if (event.origin !== siteOrigin || event.source !== previewRef.current?.contentWindow || event.data?.type !== PREVIEW_READY) return;
       setPreviewState({ id: previewIdentity, status: "ready" });
@@ -312,17 +313,28 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
     };
     window.addEventListener("message", ready);
     return () => window.removeEventListener("message", ready);
-  }, [siteOrigin, sendPreview, previewIdentity]);
+  }, [siteOrigin, sendPreview, previewIdentity, view]);
   useEffect(() => {
-    if (!siteOrigin) return;
+    if (!siteOrigin || view !== "site") return;
     const timer = window.setTimeout(() => setPreviewState(state => state?.id === previewIdentity && state.status === "ready" ? state : { id: previewIdentity, status: "slow" }), 12000);
     return () => window.clearTimeout(timer);
-  }, [siteOrigin, previewIdentity]);
+  }, [siteOrigin, previewIdentity, view]);
   const pageUrl = siteOrigin ? `${siteOrigin}${page.href}` : page.href;
   const previewPageUrl = siteOrigin ? `${siteOrigin}${previewHref}` : previewHref;
 
   function valueFor(field: ContentField) { return local[field.id] ?? snapshot?.draft[field.id] ?? snapshot?.published[field.id] ?? field.defaultValue; }
-  function publishedFor(field: ContentField) { return snapshot?.published[field.id] ?? field.defaultValue; }
+  function publishedFor(field: ContentField) { return snapshot ? snapshot.published[field.id] ?? field.defaultValue : undefined; }
+  function fieldStatus(field: ContentField) {
+    const value = valueFor(field);
+    if (!snapshot) return value !== field.defaultValue ? "Unsaved change · preview only" : "Preview only · published content not loaded";
+    const saved = snapshot.draft[field.id] ?? snapshot.published[field.id] ?? field.defaultValue;
+    if (value !== saved) return "Unsaved change · Save draft";
+    return Object.hasOwn(snapshot.draft, field.id) ? "Saved draft · not published" : "Matches published content";
+  }
+  function showSitePreview() {
+    if (view !== "site") setPreviewState(null);
+    setView("site");
+  }
   function collectionFor(definition: CollectionDefinition): ContentItem[] {
     if (Object.hasOwn(localCollections, definition.id)) return localCollections[definition.id];
     if (snapshot && Object.hasOwn(snapshot.draftCollections ?? {}, definition.id)) return snapshot.draftCollections[definition.id];
@@ -481,8 +493,8 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
       <summary><span className={styles.sectionOrder}>{String(index + 1).padStart(2, "0")}</span><span className={styles.sectionName}>{section.label}<small>{section.fields.length ? `${section.fields.length} connected fields` : section.typography?.length ? `${section.typography.length} connected typography controls` : collectionsAfter(section.id).length ? "Connected collection" : "Mapping in progress"}</small></span><ChevronDown aria-hidden="true" size={20} /></summary>
       <div className={styles.sectionBody}>
         {section.note && <p className={styles.unmapped}>{section.note}</p>}
-        {section.fields.map(field => <FieldEditor key={field.id} field={field} value={valueFor(field)} published={publishedFor(field)} changed={Boolean(snapshot && valueFor(field) !== (snapshot.draft[field.id] ?? snapshot.published[field.id] ?? field.defaultValue))} busy={busy} onChange={value => setLocal(previous => ({ ...previous, [field.id]: value }))} onSave={() => void save(field)} onUpload={file => void upload(field, file)} homeVariants={field.id === "home.publishing.hero" ? collectionFor(collectionDefinitionsForPage("homepage")[0]) : undefined} journalPress={field.id === "journal.hero.featured-id" ? collectionFor(collectionDefinitionsForPage("journal").find(definition => definition.id === "journal.press")!) : undefined} />)}
-        {Boolean(section.typography?.length) && <details className={styles.typeControls}><summary>Fonts and numeric text sizes</summary><p>Choose fonts for this section, its headings and highlighted phrases. Enter an optional pixel size for desktop or phone. Blank inputs preserve the original responsive sizes; Use original clears an override.</p>{(section.typography ?? []).map(field => <FieldEditor key={field.id} field={field} value={valueFor(field)} published={publishedFor(field)} changed={Boolean(snapshot && valueFor(field) !== (snapshot.draft[field.id] ?? snapshot.published[field.id] ?? field.defaultValue))} busy={busy} onChange={value => setLocal(previous => ({ ...previous, [field.id]: value }))} onSave={() => void save(field)} onUpload={file => void upload(field, file)} homeVariants={field.id === "home.publishing.hero" ? collectionFor(collectionDefinitionsForPage("homepage")[0]) : undefined} journalPress={field.id === "journal.hero.featured-id" ? collectionFor(collectionDefinitionsForPage("journal").find(definition => definition.id === "journal.press")!) : undefined} />)}</details>}
+        {section.fields.map(field => <FieldEditor key={field.id} field={field} value={valueFor(field)} published={publishedFor(field)} status={fieldStatus(field)} changed={Boolean(snapshot && valueFor(field) !== (snapshot.draft[field.id] ?? snapshot.published[field.id] ?? field.defaultValue))} busy={busy} onChange={value => setLocal(previous => ({ ...previous, [field.id]: value }))} onSave={() => void save(field)} onUpload={file => void upload(field, file)} homeVariants={field.id === "home.publishing.hero" ? collectionFor(collectionDefinitionsForPage("homepage")[0]) : undefined} journalPress={field.id === "journal.hero.featured-id" ? collectionFor(collectionDefinitionsForPage("journal").find(definition => definition.id === "journal.press")!) : undefined} />)}
+        {Boolean(section.typography?.length) && <details className={styles.typeControls}><summary>Fonts and numeric text sizes</summary><p>Choose fonts for this section, its headings and highlighted phrases. Enter an optional pixel size for desktop or phone. Blank inputs preserve the original responsive sizes; Use original clears an override.</p>{(section.typography ?? []).map(field => <FieldEditor key={field.id} field={field} value={valueFor(field)} published={publishedFor(field)} status={fieldStatus(field)} changed={Boolean(snapshot && valueFor(field) !== (snapshot.draft[field.id] ?? snapshot.published[field.id] ?? field.defaultValue))} busy={busy} onChange={value => setLocal(previous => ({ ...previous, [field.id]: value }))} onSave={() => void save(field)} onUpload={file => void upload(field, file)} homeVariants={field.id === "home.publishing.hero" ? collectionFor(collectionDefinitionsForPage("homepage")[0]) : undefined} journalPress={field.id === "journal.hero.featured-id" ? collectionFor(collectionDefinitionsForPage("journal").find(definition => definition.id === "journal.press")!) : undefined} />)}</details>}
         {section.id === "global-brand" && <GlobalBrandPreview values={{ ...(snapshot?.published ?? {}), ...previewValues }} />}
         {(page.id === "footer" || page.id === "projects") && collectionsAfter(section.id).map(definition => collectionPanel(definition))}
       </div>
@@ -588,10 +600,10 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
     <main className={styles.main}>
       <header className={styles.topbar}>
         <div><p className={styles.context}>Website / {page.label}</p><h1>{page.label}</h1><p className={styles.subtitle}>Edit content in the same order it appears on this page.</p></div>
-        <div className={styles.topActions}>{snapshot && !passwordless && <ActionButton variant="secondary" disabled={busy} type="button" onClick={() => { uploadControllerRef.current?.abort(); setToken(""); setSnapshot(null); setLocal({}); setLocalCollections({}); setError(""); setMessage("Disconnected. Enter your key to reconnect."); }}>Disconnect</ActionButton>}<a href={pageUrl} target="_blank" rel="noopener noreferrer" className={styles.siteLink}>Open page <ExternalLink size={16} /></a><ActionButton disabled={!snapshot || !draftCount || busy} onClick={publish} type="button"><Send size={16} /> Publish {draftCount ? `${draftCount} draft${draftCount === 1 ? "" : "s"}` : "changes"}</ActionButton></div>
+        <div className={styles.topActions}>{snapshot && !passwordless && <ActionButton variant="secondary" disabled={busy} type="button" onClick={() => { uploadControllerRef.current?.abort(); setToken(""); setSnapshot(null); setLocal({}); setLocalCollections({}); setError(""); setMessage("Disconnected. Enter your key to reconnect."); }}>Disconnect</ActionButton>}<a href={pageUrl} target="_blank" rel="noopener noreferrer" className={styles.siteLink}>Open published page <ExternalLink size={16} /></a><ActionButton disabled={!snapshot || !draftCount || busy} onClick={publish} type="button"><Send size={16} /> Publish {draftCount ? `${draftCount} draft${draftCount === 1 ? "" : "s"}` : "changes"}</ActionButton></div>
       </header>
       {!snapshot && !passwordless && <div className={styles.auth}>
-        <LockKeyhole size={19} aria-hidden="true" /><div><strong>Connect the content studio</strong><p>Enter your admin action key. Reload or disconnect to clear access from this tab.</p></div>
+        <LockKeyhole size={19} aria-hidden="true" /><div><strong>Connect the content studio</strong><p>Your admin key connects this tab to saved content. Reload or disconnect to clear access.</p></div>
         <input type="password" aria-label="Admin token" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} onKeyDown={event => { if (event.key === "Enter") void connect(token); }} />
         <ActionButton variant="secondary" disabled={!token || busy} onClick={() => void connect(token)} type="button">Connect</ActionButton>
       </div>}
@@ -599,6 +611,10 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
         <div><strong>{busy ? "Loading the content studio" : "Content studio"}</strong><p>Your editor opens without a password.</p></div>
         <ActionButton variant="secondary" disabled={busy} onClick={() => void connect("")} type="button">{busy ? "Loading…" : "Retry connection"}</ActionButton>
       </div>}
+      <div className={styles.publicationGuide} role="status">
+        <strong>{snapshot ? draftCount ? "Saved drafts · not yet published" : "Connected to saved content" : "Preview only · not connected"}</strong>
+        <p>{snapshot ? "Save draft stores your edits privately. Publish updates the public page with saved drafts only; unsaved edits stay in this tab." : "Changes here are unsaved and only appear in Draft site preview. Connect the editor, then Save draft and Publish to update the public page."}</p>
+      </div>
       {message && <p className={styles.notice} role="status">{message}</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {uploadProgress && <div className={styles.uploadProgress} role="status" aria-live="polite">
@@ -607,18 +623,18 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
         <ActionButton variant="secondary" type="button" onClick={() => uploadControllerRef.current?.abort()}>Cancel upload</ActionButton>
       </div>}
       <div className={styles.tabList} role="tablist" aria-label="Editor view">
-        <button id="admin-content-tab" role="tab" tabIndex={view === "content" ? 0 : -1} aria-controls="admin-content-panel" aria-selected={view === "content"} onClick={() => setView("content")} onKeyDown={event => { if (event.key === "ArrowRight") { setView("site"); document.getElementById("admin-site-tab")?.focus(); } }}>Page content</button>
-        <button id="admin-site-tab" role="tab" tabIndex={view === "site" ? 0 : -1} aria-controls="admin-site-panel" aria-selected={view === "site"} onClick={() => setView("site")} onKeyDown={event => { if (event.key === "ArrowLeft") { setView("content"); document.getElementById("admin-content-tab")?.focus(); } }}>Draft site preview</button>
+        <button id="admin-content-tab" role="tab" tabIndex={view === "content" ? 0 : -1} aria-controls="admin-content-panel" aria-selected={view === "content"} onClick={() => setView("content")} onKeyDown={event => { if (event.key === "ArrowRight") { showSitePreview(); document.getElementById("admin-site-tab")?.focus(); } }}>Page content</button>
+        <button id="admin-site-tab" role="tab" tabIndex={view === "site" ? 0 : -1} aria-controls="admin-site-panel" aria-selected={view === "site"} onClick={showSitePreview} onKeyDown={event => { if (event.key === "ArrowLeft") { setView("content"); document.getElementById("admin-content-tab")?.focus(); } }}>Draft site preview</button>
       </div>
-      {previewStatus === "slow" && <div className={styles.notice} role="status">The preview is taking longer to load. Reload it or use Open page above to test this page separately. <ActionButton type="button" variant="quiet" onClick={() => setPreviewAttempt(attempt => attempt + 1)}>Reload preview</ActionButton></div>}
+      {view === "site" && previewStatus === "slow" && <div className={styles.notice} role="status">The draft preview is taking longer to load. Reload it to try again. Open published page shows the public version without these draft changes. <ActionButton type="button" variant="quiet" onClick={() => setPreviewAttempt(attempt => attempt + 1)}>Reload preview</ActionButton></div>}
       {view === "content" ? <div id="admin-content-panel" aria-labelledby="admin-content-tab" className={styles.workspace} role="tabpanel">
         <div className={styles.editorColumn}>
-          <div className={styles.sectionIntro}><h2>Sections</h2><p>{`${totalMapped ? `${totalMapped} connected field${totalMapped === 1 ? "" : "s"}` : "Fields are being mapped"} · Expand a section to edit its content.`}</p></div>
+          <div className={styles.sectionIntro}><h2>Sections</h2><p>{`${totalMapped ? `${totalMapped} connected field${totalMapped === 1 ? "" : "s"}` : "Fields are being mapped"} · Expand a section to edit its content.${page.id === "hospitality" ? " Find Page background under Opening." : ""}` }</p></div>
           {(page.id === "homepage" || page.id === "hero-v1" || selectedCustomVariant) && collectionDefinitionsForPage("homepage").map(definition => collectionPanel(definition, page.id === "hero-v1" ? 'hero-v1' : selectedCustomVariant ?? undefined))}
           {page.id === "signature" ? signaturePanels() : visibleSections.map((section,index) => sectionPanel(section,index))}
           {!visibleSections.length && !collectionDefinitionsForPage(page.id).length && <p className={styles.unmapped}>Choose one of the Home variants in the left panel.</p>}
         </div>
-        <aside className={styles.previewColumn} aria-label="Page position preview"><div className={styles.previewTop}><div><strong>On the website</strong><span>Draft preview · {selectedCustomVariant ? `${page.href} opening` : page.href}</span></div><a href={pageUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /><span className={styles.srOnly}>Open full page</span></a></div><iframe ref={previewRef} key={`${page.id}:${previewAttempt}`} title={`${page.label} draft preview`} src={siteOrigin ? previewPageUrl : undefined} loading="eager" allow="autoplay; fullscreen" onLoad={requestPreview} onError={() => setPreviewState({ id: previewIdentity, status: "slow" })} /></aside>
+
       </div> : <div id="admin-site-panel" aria-labelledby="admin-site-tab" className={styles.fullPreview} role="tabpanel"><iframe ref={previewRef} key={`${page.id}:${previewAttempt}`} title={`${page.label} draft site preview`} src={siteOrigin ? previewPageUrl : undefined} loading="eager" allow="autoplay; fullscreen" onLoad={requestPreview} onError={() => setPreviewState({ id: previewIdentity, status: "slow" })} /></div>}
     </main>
   </div>;
