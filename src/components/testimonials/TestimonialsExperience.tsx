@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import Header from "@/components/Header/Header";
 import { SilkBackground } from "@/components/projects/21st/SilkBackground";
 import { SubtleLink } from "@/components/ui/SubtleAction";
@@ -18,12 +18,31 @@ export default function TestimonialsExperience({ initialItems = initialTestimoni
 }) {
   const reducedMotion = useTestimonialMotionPreference();
   const [readRequest, setReadRequest] = useState(0);
+  const [silkPaused, setSilkPaused] = useState(false);
   const items = useSiteCollection(testimonialCollectionId, initialItems);
   const updates = useSiteContentMap();
   const values = useMemo(() => ({ ...initialValues, ...updates }), [initialValues, updates]);
   const testimonials = useMemo(() => testimonialsFromItems(items), [items]);
   const get = (key: string, fallback: string) => values[`testimonials.${key}`] ?? fallback;
   const showDisclosure = values[testimonialDisclosureId] !== "hidden";
+
+  useEffect(() => {
+    let idleTimer: number | undefined;
+    let active = false;
+    const resume = () => { active = false; setSilkPaused(false); };
+    const pauseForReading = () => {
+      if (!active) { active = true; setSilkPaused(true); }
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(resume, 500);
+    };
+    // Keep the last silk frame while foreground paper/text is moving. The
+    // existing pause prop suspends drawing without replacing its canvas.
+    window.addEventListener("scroll", pauseForReading, { capture: true, passive: true });
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("scroll", pauseForReading, true);
+    };
+  }, []);
 
   const readStories = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -35,7 +54,7 @@ export default function TestimonialsExperience({ initialItems = initialTestimoni
     <>
       <Header tone="dark" />
       <main className={styles.page} data-route="testimonials">
-        <div className={styles.silk} aria-hidden="true"><SilkBackground key={reducedMotion ? "still" : "moving"} maxPixels={180_000} fps={12} interactive={false} animated={!reducedMotion} /></div>
+        <div className={styles.silk} aria-hidden="true"><SilkBackground key={reducedMotion ? "still" : "moving"} maxPixels={180_000} fps={12} interactive={false} animated={!reducedMotion} paused={silkPaused && !reducedMotion} /></div>
         <EnvelopeStory key={reducedMotion ? "still" : "moving"} testimonials={testimonials} readRequest={readRequest} reviewStyle={testimonialSectionStyle(values, "reviews")}>
           <div className={styles.intro} data-envelope-intro data-type-section="testimonials.introduction" style={testimonialSectionStyle(values, "introduction")}>
             <h1 id="testimonials-title" className={styles.title} data-type-field="testimonials.heading">{get("heading", testimonialPageDefaults.heading)}</h1>

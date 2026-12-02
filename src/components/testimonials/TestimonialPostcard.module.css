@@ -16,6 +16,8 @@
 .photo img { object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1); }
 /* Isolate the native scroll hit region inside the opposing 3D paper faces. */
 .story { isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20px 24px 22px; overflow: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #7d9572 #e6ecdc; }
+/* Give native touch hit testing its own plane without changing either paper turn. */
+.card:not([data-static="true"]) .story { transform: translateZ(0); }
 .story:focus-visible { outline: 2px solid #657e58; outline-offset: -4px; }
 .story blockquote { margin: 0 0 16px; font-family: var(--testimonial-quote-font,"OKNO Handwriting",cursive) !important; font-size: var(--type-size-body,36px); line-height: 1.2; overflow-wrap: anywhere; }
 .address { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; border-top: 1px solid #7c927347; }

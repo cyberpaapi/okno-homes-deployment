@@ -6,7 +6,7 @@ import { initialTestimonialItems, testimonialDisclosureId } from '@/lib/testimon
 import TestimonialsExperience from './TestimonialsExperience';
 
 vi.mock('@/components/projects/21st/SilkBackground', () => ({
-  SilkBackground: ({ maxPixels, fps, interactive, animated }: { maxPixels: number; fps: number; interactive: boolean; animated?: boolean }) => <canvas data-testid="silk-background" data-max-pixels={maxPixels} data-fps={fps} data-interactive={String(interactive)} data-animated={String(animated)} />,
+  SilkBackground: ({ maxPixels, fps, interactive, animated, paused }: { maxPixels: number; fps: number; interactive: boolean; animated?: boolean; paused?: boolean }) => <canvas data-testid="silk-background" data-max-pixels={maxPixels} data-fps={fps} data-interactive={String(interactive)} data-animated={String(animated)} data-paused={String(paused)} />,
 }));
 vi.mock('@/components/Header/Header', () => ({ default: () => <header>Site navigation</header> }));
 vi.mock('@/components/ui/SubtleAction', () => ({ SubtleLink: ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => <a href={href} className={className}>{children}</a> }));
@@ -26,6 +26,35 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('Testimonials reading experience', () => {
+  it('retains the silk canvas through document and inner reading, then resumes after input settles', () => {
+    vi.useFakeTimers();
+    const schedule = vi.spyOn(window, 'setTimeout');
+    const cancel = vi.spyOn(window, 'clearTimeout');
+    try {
+      reducedMotion = false;
+      const view = render(<TestimonialsExperience />);
+      const canvas = screen.getByTestId('silk-background');
+      fireEvent.scroll(window);
+      expect(canvas).toHaveAttribute('data-paused', 'true');
+      act(() => vi.advanceTimersByTime(350));
+      fireEvent.scroll(region().querySelector('[role="group"]')!);
+      act(() => vi.advanceTimersByTime(350));
+      expect(canvas).toHaveAttribute('data-paused', 'true');
+      expect(screen.getByTestId('silk-background')).toBe(canvas);
+      act(() => vi.advanceTimersByTime(150));
+      expect(canvas).toHaveAttribute('data-paused', 'false');
+      expect(canvas).toHaveAttribute('data-animated', 'true');
+      fireEvent.scroll(window);
+      const idleTimerIndex = schedule.mock.calls.findLastIndex(call => call[1] === 500);
+      const idleTimer = schedule.mock.results[idleTimerIndex].value;
+      view.unmount();
+      expect(cancel).toHaveBeenCalledWith(idleTimer);
+      const scheduled = schedule.mock.calls.filter(call => call[1] === 500).length;
+      fireEvent.scroll(window);
+      expect(schedule.mock.calls.filter(call => call[1] === 500)).toHaveLength(scheduled);
+    } finally { schedule.mockRestore(); cancel.mockRestore(); vi.useRealTimers(); }
+  });
+
   it('freezes and restores Silk immediately when the actual motion preference changes', () => {
     reducedMotion = false;
     const view = render(<TestimonialsExperience />);
