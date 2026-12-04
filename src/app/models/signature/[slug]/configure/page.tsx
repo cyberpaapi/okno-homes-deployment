@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { canConfigureModel } from "@/lib/configuratorSettings";
 import { signatureAsset } from "@/data/configurator/signatureAssets";
 import { readPublicContent } from "@/lib/publicContent";
 import { oknoModels, gazePrototype } from "@/data/models";
@@ -27,7 +28,7 @@ export default async function Page({ params, searchParams }: Props) {
   const roster = publication.publishedCollections["signature.models"] ?? signatureModelDefaults;
   const legacy = [...oknoModels, gazePrototype].find(model => model.slug === slug);
   const model = roster.find(model => model.id === slug) ?? (legacy ? { id: slug, fields: { name: legacy.name } } : undefined);
-  if (!model) notFound();
+  if (!model || !canConfigureModel(model, roster)) notFound();
   // Family geometry is labeled honestly; query plans never substitute another house.
   const variant = (await searchParams)?.variant;
   return <ModelConfigurator slug={slug} roster={roster.some(item => item.id === slug) ? roster : [...roster, model]}
