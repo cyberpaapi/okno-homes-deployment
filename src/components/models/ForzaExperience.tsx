@@ -5,6 +5,7 @@ import { ArrowLeft, Bath, BedDouble, Check, ChevronDown, CookingPot, House, Imag
 import { pageImageLoader } from "@/lib/pageImageLoader";
 import {
   AnimatePresence,
+  LayoutGroup,
   motion,
   useIsPresent,
   useMotionValueEvent,
@@ -35,8 +36,8 @@ type PlanFilter = "all" | "studio" | "2-bhk" | "3-bhk";
 const planFilters: { value: PlanFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "studio", label: "Studio" },
-  { value: "2-bhk", label: "Two-bedroom" },
-  { value: "3-bhk", label: "Three-bedroom" },
+  { value: "2-bhk", label: "2 BHK" },
+  { value: "3-bhk", label: "3 BHK" },
 ];
 
 const configureLabel = (label: string) => label.trim().toLowerCase() === "configure yours" ? "Configure" : label;
@@ -554,6 +555,9 @@ function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug =
   const tabletControls = useMediaQuery('(max-width: 1100px)');
   const compactControls = compact || tabletControls;
   const focusedPhonePicker = useRef<"plan" | "model" | null>(null);
+  const modelSelectionGroup = useId();
+  const pendingLinkedSelection = useRef<{ slug: string; plan: string } | null>(null);
+  const previousLinkedSelection = useRef({ slug: initialModelSlug, plan: initialPlanFilter, details: initialDetailsOpen, variant: initialVariantId });
   useEffect(() => {
     if (compactControls || !focusedPhonePicker.current) return;
     if (document.activeElement === document.body) {
@@ -937,8 +941,40 @@ function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug =
     setDetailsOpen(false);
     setLinkedVariantId(null);
     setActiveSlug(slug);
+    if (onSelectModel) pendingLinkedSelection.current = { slug, plan: filter };
     onSelectModel?.(slug, filter);
   };
+
+  useLayoutEffect(() => {
+    const previous = previousLinkedSelection.current;
+    const pending = pendingLinkedSelection.current;
+    if (pending && (pending.slug !== initialModelSlug || pending.plan !== initialPlanFilter)) return;
+    if (!pending && previous.slug === initialModelSlug && previous.plan === initialPlanFilter && previous.details === initialDetailsOpen && previous.variant === initialVariantId) return;
+    const valid = modelRecords.some(record => record.id === initialModelSlug);
+    if (!valid) return;
+    // History/deep links arrive outside the selection event. Keep the selector
+    // mounted and reconcile the latest URL, cancelling superseded work.
+    const linkedSelection = { slug: initialModelSlug, plan: initialPlanFilter, details: initialDetailsOpen, variant: initialVariantId };
+    previousLinkedSelection.current = linkedSelection;
+    queueMicrotask(() => {
+      if (previousLinkedSelection.current !== linkedSelection || !trackRef.current) return;
+      pendingLinkedSelection.current = null;
+      if (activeSlug !== initialModelSlug) {
+        scrollYProgress.jump(0);
+        progress.jump(0);
+        rotationProgress.jump(0);
+        setReadyMedia("");
+        setDetailVisible(false);
+        detailRequestRef.current += 1;
+        requestedFrameRef.current = -1;
+        targetProgressRef.current = 0;
+        setActiveSlug(initialModelSlug);
+      }
+      setPlanFilter(["studio", "2-bhk", "3-bhk"].includes(initialPlanFilter) ? initialPlanFilter as PlanFilter : "all");
+      setLinkedVariantId(initialVariantId);
+      setDetailsOpen(initialDetailsOpen);
+    });
+  }, [initialModelSlug, initialPlanFilter, initialDetailsOpen, initialVariantId, activeSlug, modelRecords, scrollYProgress, progress, rotationProgress]);
 
   const selectPlan = (filter: PlanFilter) => {
     if (filter === planFilter) return;
@@ -954,6 +990,7 @@ function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug =
     if (!activeStillAvailable && nextModels[0]) {
       selectModel(nextModels[0].slug, filter);
     } else {
+      if (onSelectModel) pendingLinkedSelection.current = { slug: activeModel.slug, plan: filter };
       onSelectModel?.(activeModel.slug, filter);
     }
   };
@@ -1198,35 +1235,34 @@ function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug =
           </div>
 
           <div className={styles.bottomDock}>
-            <motion.div
-              layout={!prefersReducedMotion}
-              className={styles.modelSelector}
-              role="group"
-              aria-label={get("models-label", "Signature models")}
-            >
-              <AnimatePresence initial={false} mode="popLayout">
+            <LayoutGroup id={modelSelectionGroup}>
+              <motion.div
+                layoutScroll
+                className={styles.modelSelector}
+                role="group"
+                aria-label={get("models-label", "Signature models")}
+              >
                 {filteredModels.map((model) => (
-                  <motion.button
-                    layout={!prefersReducedMotion}
+                  <button
                     key={model.slug}
                     type="button"
                     aria-pressed={model.slug === activeModel.slug}
                     className={model.slug === activeModel.slug ? styles.activeModel : undefined}
                     onClick={() => selectModel(model.slug)}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 5, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={
-                      prefersReducedMotion
-                        ? { opacity: 0, pointerEvents: "none" }
-                        : { opacity: 0, y: 5, scale: 0.96, pointerEvents: "none" }
-                    }
-                    transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
                   >
+                    {model.slug === activeModel.slug && <motion.i
+                      layoutId="active-signature-model"
+                      data-model-selection={model.slug}
+                      aria-hidden="true"
+                      className={styles.modelSelectionIndicator}
+                      initial={false}
+                      transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 40, mass: .8 }}
+                    />}
                     {model.name}
-                  </motion.button>
+                  </button>
                 ))}
-              </AnimatePresence>
-            </motion.div>
+              </motion.div>
+            </LayoutGroup>
             <p className={styles.filterStatus} aria-live="polite" data-type-field={"models.signature.home-singular"}>
               {filteredModels.length === 6 && planFilter === "all" ? get("collection-count", "Six precision engineered homes") : `${filteredModels.length} ${get("count-qualifier", "precision engineered")} ${filteredModels.length === 1 ? get("home-singular", "home") : get("home-plural", "homes")}`}
             </p>
@@ -1343,7 +1379,12 @@ function DetailsLayer({
   const gridRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = useReducedMotion();
-  const [variantIndex, setVariantIndex] = useState(initialVariantIndex);
+  const selectionSource = `${model.slug}:${initialVariantIndex}`;
+  const [variantSelection, setVariantSelection] = useState({ source: selectionSource, index: initialVariantIndex });
+  if (variantSelection.source !== selectionSource) {
+    setVariantSelection({ source: selectionSource, index: initialVariantIndex });
+  }
+  const variantIndex = variantSelection.source === selectionSource ? variantSelection.index : initialVariantIndex;
   const [variantDirection, setVariantDirection] = useState(1);
   const [selectedGalleryId, setSelectedGalleryId] = useState(gallery[1]?.id ?? gallery[0]?.id ?? "");
   const [galleryDirection, setGalleryDirection] = useState(1);
@@ -1368,7 +1409,7 @@ function DetailsLayer({
   const selectVariant = (index: number) => {
     if (index === variantIndex) return;
     setVariantDirection(index > variantIndex ? 1 : -1);
-    setVariantIndex(index);
+    setVariantSelection({ source: selectionSource, index });
   };
 
   const selectGalleryImage = (index: number) => {

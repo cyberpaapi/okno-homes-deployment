@@ -11,13 +11,22 @@
 .imageFrame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #020403; }
 .image { object-fit: contain; transition: transform .5s cubic-bezier(.23, 1, .32, 1); }
 .caption { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 3px 4px; font: 400 clamp(19px, 1.9vw, 28px)/1.3 var(--okno-font-heading, "Kento OKNO", sans-serif); letter-spacing: 0; }
-.caption svg { flex: none; color: #c5d4bc; transition: transform .3s cubic-bezier(.23, 1, .32, 1), color .2s; }
+.tileAction { position: relative; display: inline-flex; flex: 0 0 116px; height: 44px; align-items: center; padding-left: 43px; border-radius: 999px; font: 600 13px/1.2 "Manrope OKNO", Arial, sans-serif; color: #f4f1e9; }
+.actionCircle { position: absolute; left: 0; top: 4px; height: 36px; width: 36px; border-radius: 999px; background: #d4b97e; transition: width .45s cubic-bezier(.23, 1, .32, 1); }
+.actionIcon { position: absolute; left: 10px; top: 14px; color: #081009; transition: transform .45s cubic-bezier(.23, 1, .32, 1); }
+.actionIcon svg { display: block; }
+.actionText { position: relative; z-index: 1; transition: color .2s; }
+.model:focus-visible .actionCircle { width: 100%; }
+.model:focus-visible .actionIcon { transform: translateX(4px); }
+.model:focus-visible .actionText { color: #081009; }
 .model:focus-visible .image { transform: scale(1.035); }
 .model:focus-visible .caption { color: #d4b97e; }
 @media (hover: hover) {
   .model:hover .image { transform: scale(1.035); }
   .model:hover .caption { color: #d4b97e; }
-  .model:hover .caption svg { transform: translate(3px, -3px); color: #d4b97e; }
+  .model:hover .actionCircle { width: 100%; }
+  .model:hover .actionIcon { transform: translateX(4px); }
+  .model:hover .actionText { color: #081009; }
 }
 .missingImage { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #dbe3d5; font-size: 23px; }
 .missingImage > span { font-size: 12px; color: #bdcbb6; }
@@ -41,10 +50,12 @@
   .grid { column-gap: 12px; row-gap: 28px; }
   .imageFrame { aspect-ratio: 1.25; }
   .caption { gap: 6px; padding-inline: 0; font-size: clamp(17px, 4.3vw, 24px); }
-  .caption svg { width: 16px; height: 16px; }
+  .tileAction { flex-basis: 80px; padding-left: 35px; font-size: 11px; }
+  .actionCircle { width: 30px; height: 30px; top: 7px; }
+  .actionIcon { left: 7px; }
   .enquire { margin-top: 38px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .image, .caption svg { transition: none; }
-  .model:is(:hover, :focus-visible) .image, .model:hover .caption svg { transform: none; }
+  .image, .actionCircle, .actionIcon, .actionText { transition: none; }
+  .model:is(:hover, :focus-visible) .image, .model:is(:hover, :focus-visible) .actionIcon { transform: none; }
 }

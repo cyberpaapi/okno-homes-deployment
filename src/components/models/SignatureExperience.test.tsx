@@ -74,17 +74,19 @@ describe("Signature collection navigation", () => {
   it("follows browser-style query changes and routes model-switcher selection", () => {
     state.query = "model=forza";
     const view = render(<SignatureExperience models={signatureBaseModels} />);
+    const persistentExperience = view.container.querySelector("[data-signature-media-target]");
     fireEvent.click(screen.getByRole("button", { name: "Select Kray" }));
     expect(state.push).toHaveBeenLastCalledWith("/models/signature?model=kray", { scroll: false });
     state.query = "model=kray";
     view.rerender(<SignatureExperience models={signatureBaseModels} />);
     expect(screen.getByRole("heading", { name: "kray" })).toBeInTheDocument();
+    expect(view.container.querySelector("[data-signature-media-target]")).toBe(persistentExperience);
     state.query = "model=forza";
     view.rerender(<SignatureExperience models={signatureBaseModels} />);
     expect(screen.getByRole("heading", { name: "forza" })).toBeInTheDocument();
   });
 
-  it("preserves a changed floor-plan filter through URL-controlled model remounts and history", () => {
+  it("preserves a changed floor-plan filter through URL-controlled model switches and history", () => {
     state.query = "model=forza";
     const view = render(<SignatureExperience models={signatureBaseModels} />);
     fireEvent.click(screen.getByRole("button", { name: "Two-bedroom" }));

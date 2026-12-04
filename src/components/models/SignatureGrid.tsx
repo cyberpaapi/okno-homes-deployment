@@ -24,7 +24,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
@@ -61,6 +61,7 @@ function thumbnailFrame(open: Rect, thumb: Rect, width: number, height: number) 
   };
 }
 
+// Expanding circle and arrow CTA adapted from Shatlyk1011 Motion Button, 21st.dev demo10384/component7086.
 function ModelTile({ model, index, onSelect }: { model: ContentItem; index: number; onSelect?: (flight: ModelFlight) => void }) {
   const [failed, setFailed] = useState(false);
   const src = model.fields.gridImage || model.fields.poster;
@@ -80,7 +81,13 @@ function ModelTile({ model, index, onSelect }: { model: ContentItem; index: numb
       <span className={styles.imageFrame} data-signature-grid-image={model.id}>
         {src && !failed ? <Image loader={pageImageLoader} src={src} alt={alt} fill sizes="(max-width: 700px) 48vw, (max-width: 1000px) 46vw, 31vw" priority={index < 3} className={styles.image} onError={() => setFailed(true)} /> : <span className={styles.missingImage}>{name}<span>View model</span></span>}
       </span>
-      <span className={styles.caption}><span>{name}</span><ArrowUpRight size={19} strokeWidth={1.4} aria-hidden="true" /></span>
+      <span className={styles.caption}><span>{name}</span>
+        <span className={styles.tileAction} aria-hidden="true">
+          <span className={styles.actionCircle} />
+          <span className={styles.actionIcon}><ArrowRight size={16} strokeWidth={1.7} /></span>
+          <span className={styles.actionText}>Explore</span>
+        </span>
+      </span>
     </Link>
   </li>;
 }

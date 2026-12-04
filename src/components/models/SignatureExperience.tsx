@@ -79,7 +79,7 @@ function LinkedExperience({ models }: { models: OknoModel[] }) {
   }, []);
 
   return <>
-    {selectedSlug ? <ForzaExperience key={search.toString()} models={models} initialModelSlug={selectedSlug} initialPlanFilter={planFilter} initialDetailsOpen={search.get("details") === "1"} initialVariantId={search.get("variant")} onSelectModel={selectModel} onReturnToCollection={returnToCollection} onMediaReady={mediaReadyCallback} /> : <Collection onSelect={select} unavailable={Boolean(requestedSlug)} />}
+    {selectedSlug ? <ForzaExperience models={models} initialModelSlug={selectedSlug} initialPlanFilter={planFilter} initialDetailsOpen={search.get("details") === "1"} initialVariantId={search.get("variant")} onSelectModel={selectModel} onReturnToCollection={returnToCollection} onMediaReady={mediaReadyCallback} /> : <Collection onSelect={select} unavailable={Boolean(requestedSlug)} />}
     {flight && <SignatureFlight flight={flight} ready={mediaReady} onComplete={finishFlight} />}
   </>;
 }

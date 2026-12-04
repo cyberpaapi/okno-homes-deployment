@@ -46,6 +46,62 @@ if (!forza || !kray || !tengo || !trib || !octapod) {
 const signatureModels = [forza, kray, gazePrototype, tengo, trib, octapod];
 
 describe("ForzaExperience", () => {
+  it("reconciles open details from URL history while preserving in-panel variant choices", async () => {
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="tengo" initialDetailsOpen initialVariantId="3-bhk" />);
+    const dock = screen.getByRole("group", { name: "Signature models", hidden: true });
+    expect(within(screen.getByRole("dialog", { name: "Tengo" })).getByRole("link", { name: "Configure — Tengo" })).toHaveAttribute("href", "/models/signature/tengo/configure?variant=3-bhk");
+    await act(async () => view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="kray" initialDetailsOpen initialVariantId="studio" />));
+    const dialog = screen.getByRole("dialog", { name: "Kray" });
+    expect(within(dialog).getByRole("link", { name: "Configure — Kray" })).toHaveAttribute("href", "/models/signature/kray/configure?variant=studio");
+    fireEvent.click(within(dialog).getByRole("tab", { name: "Kray 1 BHK" }));
+    await act(async () => view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="kray" initialDetailsOpen initialVariantId="studio" />));
+    expect(within(dialog).getByRole("link", { name: "Configure — Kray" })).toHaveAttribute("href", "/models/signature/kray/configure?variant=1-bhk");
+    expect(screen.getByRole("group", { name: "Signature models", hidden: true })).toBe(dock);
+  });
+
+  it("keeps rapid pointer choices ahead of older pending URL updates", async () => {
+    const selected = vi.fn();
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="forza" onSelectModel={selected} />);
+    const choices = screen.getByRole("group", { name: "Signature models" });
+    const kray = within(choices).getByRole("button", { name: "Kray" });
+    const gaze = within(choices).getByRole("button", { name: "Gaze" });
+    const scrolling = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    fireEvent.click(kray);
+    fireEvent.click(gaze);
+    expect(gaze).toHaveAttribute("aria-pressed", "true");
+    view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="kray" onSelectModel={selected} />);
+    expect(gaze).toHaveAttribute("aria-pressed", "true");
+    view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="gaze" onSelectModel={selected} />);
+    await act(async () => {});
+    view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="kray" onSelectModel={selected} />);
+    await waitFor(() => expect(kray).toHaveAttribute("aria-pressed", "true"));
+    expect(within(choices).getByRole("button", { name: "Gaze" })).toBe(gaze);
+    expect(choices.querySelectorAll('[data-model-selection]')).toHaveLength(1);
+    expect(selected.mock.calls.map(([slug]) => slug)).toEqual(["kray", "gaze"]);
+    scrolling.mockRestore();
+  });
+
+  it("retains model controls while the shared selection marker follows URL history", async () => {
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="forza" />);
+    const choices = screen.getByRole("group", { name: "Signature models" });
+    const forzaButton = within(choices).getByRole("button", { name: "Forza" });
+    const krayButton = within(choices).getByRole("button", { name: "Kray" });
+    const scrolling = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    fireEvent.click(krayButton);
+    expect(krayButton).toHaveAttribute("aria-pressed", "true");
+    expect(choices.querySelector('[data-model-selection="kray"]')).toBeInTheDocument();
+    view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="kray" />);
+    expect(within(choices).getByRole("button", { name: "Kray" })).toBe(krayButton);
+    view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="forza" />);
+    expect(within(choices).getByRole("button", { name: "Forza" })).toBe(forzaButton);
+    await waitFor(() => expect(forzaButton).toHaveAttribute("aria-pressed", "true"));
+    expect(choices.querySelectorAll('[data-model-selection]')).toHaveLength(1);
+    expect(choices.querySelector('[data-model-selection="forza"]')).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2 BHK", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "3 BHK", exact: true })).toBeInTheDocument();
+    scrolling.mockRestore();
+  });
+
   it("selects a visible matching model when a floor-plan filter excludes the active house", () => {
     cms.collections["signature.models"] = [
       { id: "studio", fields: { name: "Studio house", mediaMode: "image", poster: "/studio.webp" } },
@@ -59,7 +115,7 @@ describe("ForzaExperience", () => {
     ];
     const onSelectModel = vi.fn();
     render(<ForzaExperience models={signatureModels} initialModelSlug="studio" onSelectModel={onSelectModel} />);
-    fireEvent.click(screen.getByRole("button", { name: "Two-bedroom" }));
+    fireEvent.click(screen.getByRole("button", { name: "2 BHK" }));
     expect(screen.getByRole("heading", { name: "Visible house" })).toBeInTheDocument();
     expect(onSelectModel).toHaveBeenLastCalledWith("visible", "2-bhk");
     expect(screen.queryByRole("button", { name: "Hidden house" })).not.toBeInTheDocument();
@@ -166,9 +222,9 @@ describe("ForzaExperience", () => {
       fireEvent.click(plans);
       options = screen.getByRole("listbox", { name: "Floor plan" });
       expect(within(options).getAllByRole("option").map(option => option.textContent?.replace(/\s+/g, " ").trim())).toEqual([
-        "All", "Studio", "Two-bedroom", "Three-bedroom",
+        "All", "Studio", "2 BHK", "3 BHK",
       ]);
-      fireEvent.click(within(options).getByRole("option", { name: "Three-bedroom" }));
+      fireEvent.click(within(options).getByRole("option", { name: "3 BHK" }));
       expect(plans).toHaveFocus();
       await waitFor(() => expect(screen.getByRole("heading", { name: "Tengo" })).toBeInTheDocument());
       expect(screen.getByRole("link", { name: "Configure — Tengo" })).toHaveAttribute(
@@ -537,7 +593,7 @@ describe("ForzaExperience", () => {
       expect(within(modelSelector).queryByRole("button", { name: "Tengo" })).not.toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Two-bedroom" }));
+    fireEvent.click(screen.getByRole("button", { name: "2 BHK" }));
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Tengo" })).toBeInTheDocument();
     });
@@ -546,7 +602,7 @@ describe("ForzaExperience", () => {
     });
     expect(screen.getByText("1,426 sq ft")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Three-bedroom" }));
+    fireEvent.click(screen.getByRole("button", { name: "3 BHK" }));
     expect(screen.getByText("1,686 sq ft")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Explore details" }));
     const dialog = screen.getByRole("dialog", { name: "Tengo" });
