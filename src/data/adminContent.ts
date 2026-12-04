@@ -475,7 +475,8 @@ const baseAdminPages: readonly ContentPage[] = [
       ] },
       { id: "portal", label: "Architecture transition", fields: [
         { id: "models.bespoke.portal.image", label: "Portal photograph", kind: "image", defaultValue: "/assets/projects/real-v1/lakewood-02.webp" },
-        { id: "models.bespoke.portal.image-alt", label: "Portal image description", kind: "text", defaultValue: "" },
+        { id: "models.bespoke.portal.image-alt", label: "Portal image description", kind: "text", defaultValue: "Lakewood Villa and its pool" },
+        { id: "models.bespoke.portal.mobile-image", label: "Phone portal photograph", kind: "image", defaultValue: "/assets/projects/real-v1/lakewood-08.webp", help: "Shown in full on phones, without cropping away the villa." },
       ] },
       { id: "decisions", label: "Design decisions", fields: [
         { id: "models.bespoke.stages.next-action", label: "Next-step button", kind: "text", defaultValue: "Next step" },
@@ -504,7 +505,7 @@ const baseAdminPages: readonly ContentPage[] = [
   ] },
   { id: "hospitality", label: siteNavigationItems[2].label, href: "/hospitality", sections: [
     { id: "opening", label: "Opening", fields: [
-      { id: "hospitality.background", label: "Page background", kind: "choice", defaultValue: "forest", options: [{ value: "forest", label: "Forest green" }, { value: "pearl", label: "Pearl Iridescent Silk · GetLayers" }], help: "Choose Forest green or GetLayers Pearl Iridescent Silk for the whole Hospitality page. Preview the selection before saving; publishing changes the public page." },
+      { id: "hospitality.background", label: "Page background", kind: "choice", defaultValue: "forest", options: [{ value: "forest", label: "Forest green" }, { value: "pearl", label: "Journal paper texture" }], help: "Choose green Silk or the Journal paper texture for the whole Hospitality page. Existing white-background publications now use Journal paper. Preview the selection before saving; publishing changes the public page." },
       { id: "hospitality.opening.heading", label: "Opening heading", kind: "text", defaultValue: "Built to welcome. Designed to perform." },
       { id: "hospitality.opening.image", label: "Opening photograph", kind: "image", defaultValue: "/assets/projects/real-v1/lakewood-08.webp" },
       { id: "hospitality.opening.alt", label: "Photograph description", kind: "text", defaultValue: "Lakewood hospitality buildings reflected in water at dusk" },
@@ -799,8 +800,7 @@ const baseAdminPages: readonly ContentPage[] = [
       ["home.home-type.option-1", "Home type · option 1", "Retreat or second home"], ["home.home-type.option-2", "Home type · option 2", "Primary residence"], ["home.home-type.option-3", "Home type · option 3", "Hospitality estate"], ["home.home-type.option-4", "Home type · option 4", "Development"],
       ["home.timeline.label", "Timeline · label", "Timeline"], ["home.timeline.option-1", "Timeline · option 1", "This year"], ["home.timeline.option-2", "Timeline · option 2", "Next year"], ["home.timeline.option-3", "Timeline · option 3", "Exploring"],
       ["home.submit", "Submit button", "Send enquiry"],
-      ["reassurance", "Enquiry reassurance", "Every enquiry is read by our team and answered personally."],
-    ]),
+          ]),
     enquirySection("hospitality-tab", "Arrange a private consultation tab", [
       ["tab-hospitality.label", "Visible tab label", "Hospitality"], ["tab-hospitality.accessible", "Accessible form name", "Hospitality & estates"],
       ["hospitality.name.label", "Name and company · label", "Name & company"], ["hospitality.name.placeholder", "Name and company · placeholder", "You and the developing entity"],
@@ -871,13 +871,20 @@ const testimonialTypographyControls: Record<string, readonly string[]> = {
   reviews: ['body-font', 'heading-font', 'highlight-font', 'body-size', 'body-mobile-size', 'heading-size', 'heading-mobile-size', 'caption-size', 'caption-mobile-size'],
   closing: ['heading-font', 'body-font', 'highlight-font', 'heading-size', 'heading-mobile-size', 'body-size', 'body-mobile-size', 'caption-size', 'caption-mobile-size'],
 };
+const surfacePages: Record<string, string> = { homepage: "home", "hero-v1": "home", "hero-v2": "home", projects: "projects", models: "models", signature: "models.signature", bespoke: "models.bespoke", process: "process", sustainability: "sustainability", about: "about", testimonials: "testimonials", enquiry: "enquiry" };
+const silkPages = new Set(["projects", "process", "about", "testimonials"]);
+function withPageBackgrounds(page: ContentPage): ContentPage {
+  const key = surfacePages[page.id];
+  return { ...page, ...(page.children ? { children: page.children.map(withPageBackgrounds) } : {}), sections: key ? [{ id: "page-background", label: "Page background", fields: [{ id: `${key}.background`, label: "Background surface", kind: "choice", defaultValue: "forest", options: [{ value: "forest", label: silkPages.has(key) ? "Green Silk · default" : "Original page background · default" }, { value: "paper", label: "Journal paper texture" }], help: "Changes this page's content surfaces. Photographs, videos and the black model stage retain their own backgrounds. Preview before publishing." }] }, ...page.sections] : page.sections };
+}
+
 export const adminPages: readonly ContentPage[] = withTypography(baseAdminPages).map(page => page.id !== 'testimonials' ? page : {
   ...page,
   sections: page.sections.map(section => ({
     ...section,
     typography: sectionTypographyFields(`testimonials.${section.id}`).filter(field => testimonialTypographyControls[section.id]?.includes(field.id.split('.').at(-1)!)),
   })),
-});
+}).map(withPageBackgrounds);
 
 export function allContentFields(pages: readonly ContentPage[] = adminPages): ContentField[] {
   const unique = new Map<string, ContentField>();
