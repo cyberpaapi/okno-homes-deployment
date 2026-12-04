@@ -11,6 +11,7 @@
 
 
 import { useEffect, useRef, useState } from "react"
+import { JournalPaperBackground, usePageBackground } from "@/components/PageBackground/PageBackground"
 import { useReducedMotion } from "motion/react"
 
 const VERT = `attribute vec2 a_position;
@@ -327,7 +328,7 @@ const PEARL_COLORS = [
   [1, .995, .98],
 ]
 
-export function SilkBackground({ className, paused = false, maxPixels = 900_000, fps = 30, interactive = true, animated = true, palette = "forest" }: { className?: string; paused?: boolean; maxPixels?: number; fps?: number; interactive?: boolean; animated?: boolean; palette?: SilkPalette }) {
+function SilkCanvas({ className, paused = false, maxPixels = 900_000, fps = 30, interactive = true, animated = true, palette = "forest" }: { className?: string; paused?: boolean; maxPixels?: number; fps?: number; interactive?: boolean; animated?: boolean; palette?: SilkPalette }) {
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pauseRef = useRef(paused)
@@ -705,4 +706,10 @@ export function SilkBackground({ className, paused = false, maxPixels = 900_000,
   return (
     <canvas data-palette={palette} data-render-paused={paused} data-animated={animated && !reduced} aria-hidden="true" ref={canvasRef} className={className} style={{ display: "block", width: "100%", height: "100%" }} />
   )
+}
+
+
+export function SilkBackground(props: Parameters<typeof SilkCanvas>[0]) {
+  const background = usePageBackground();
+  return background === "paper" ? <JournalPaperBackground className={props.className} /> : <SilkCanvas {...props} />;
 }
