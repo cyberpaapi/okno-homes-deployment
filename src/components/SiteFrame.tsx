@@ -3,8 +3,9 @@
 import { usePathname } from "next/navigation";
 import CustomCursor from "@/components/CustomCursor/CustomCursor";
 import SiteFooter, { type FooterTone } from "@/components/Footer/SiteFooter";
+import { backgroundPage, PageBackground } from "@/components/PageBackground/PageBackground";
 
-export default function SiteFrame({ children }: { children: React.ReactNode }) {
+export default function SiteFrame({ children, initialValues = {} }: { children: React.ReactNode; initialValues?: Record<string, string> }) {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return <>{children}</>;
   const showFooter = pathname !== "/models/signature" && !pathname?.startsWith("/models/signature/");
@@ -16,5 +17,5 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
     : pathname?.startsWith("/projects") ? "projects"
     : pathname === "/hospitality" ? "hospitality"
     : "forest";
-  return <><CustomCursor />{children}{showFooter && <SiteFooter tone={footerTone} />}</>;
+  return <PageBackground page={backgroundPage(pathname ?? "/")} initialValues={initialValues}><CustomCursor />{children}{showFooter && <SiteFooter tone={footerTone} />}</PageBackground>;
 }
