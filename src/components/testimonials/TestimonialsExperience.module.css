@@ -63,3 +63,11 @@
 .page :global([data-phone="true"]:not([data-reduced-motion="true"])) .readLink { align-self: flex-start; max-width: calc(100% - 108px); }
 
 @media (max-width:700px) { .disclosure { max-width: 100%; } }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page { --testimonials-paper:#203b2c; --testimonials-muted:#4b6251; background:var(--page-paper); color:var(--page-ink); }
+:global([data-page-background="paper"]) .silk { background:var(--page-paper); }
+:global([data-page-background="paper"]) .disclosure, :global([data-page-background="paper"]) .closeDetails > p { color:var(--page-muted); }
+:global([data-page-background="paper"]) .readLink { color:var(--page-ink); text-decoration-color:var(--page-muted); }
+:global([data-page-background="paper"]) .readLink:hover { color:#59401b; }
