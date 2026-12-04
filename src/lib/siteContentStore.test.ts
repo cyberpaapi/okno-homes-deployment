@@ -137,17 +137,53 @@ describe("collection content store", () => {
     await expect(store.saveCollectionDraft("footer.links.homes",[{id:"bad",fields:{label:"Bad",href:"https://example.com"}}],published.revision,published.draftRevision)).rejects.toThrow(/same-site/);
     await expect(store.saveCollectionDraft("signature.models",[{...custom,fields:{...custom.fields,gallery:JSON.stringify([{id:"x",label:"X",image:"/missing.webp",alt:"Missing"}])}}],published.revision,published.draftRevision)).rejects.toThrow(/nested image/);
   });
-  it('requires a working 3D model before a new house can publish while allowing an incomplete private draft', async () => {
+  it('requires a described hero image before a new house can publish while allowing an incomplete private draft', async () => {
     const store = await import('./siteContentStore');
     const { signatureModelDefaults, signaturePlanDefaults } = await import('./signatureCollections');
     const custom = { id: 'retreat', fields: { name: 'Retreat' } };
     const draft = await store.saveCollectionDraft('signature.models', [...signatureModelDefaults, custom], 0, 0);
     const plans = await store.saveCollectionDraft('signature.plans', [...signaturePlanDefaults(), { id: 'retreat-plan', fields: { modelId: 'retreat', name: 'Studio', area: '410 sq ft', price: '₹23 lakh', spaces: '1 bed' } }], 0, draft.draftRevision);
-    await expect(store.publishDraft(0, plans.draftRevision)).rejects.toThrow(/working 3D model is required/);
+    await expect(store.publishDraft(0, plans.draftRevision)).rejects.toThrow(/poster is required/);
     const read = await store.readContent();
     expect(read.revision).toBe(0);
     expect(read.publishedCollections['signature.models']).toBeUndefined();
     expect(read.draftCollections['signature.models'].at(-1)?.id).toBe('retreat');
+  });
+  it('publishes an image-only house privately, adds an optional GLB later and restores its image-only state', async () => {
+    const store = await import('./siteContentStore');
+    const { canConfigureModel, resolveConfigurator } = await import('./configuratorSettings');
+    const imageOnly = { id: 'retreat', fields: { name: 'Retreat', mediaMode: 'image', poster: '/photo.webp', posterAlt: 'Retreat exterior', gridImage: '/photo.webp', gridImageAlt: 'Retreat collection view', gridVisibility: 'shown', configureVisibility: 'auto' } };
+    const plan = { id: 'retreat-plan', fields: { modelId: 'retreat', name: 'Home', area: 'Area on request', price: 'Price on request', spaces: 'Details on request' } };
+    let current = await store.saveCollectionDraft('signature.models', [imageOnly], 0, 0);
+    expect(current.publishedCollections['signature.models']).toBeUndefined();
+    current = await store.saveCollectionDraft('signature.plans', [plan], current.revision, current.draftRevision);
+    current = await store.publishDraft(current.revision, current.draftRevision);
+    let model = current.publishedCollections['signature.models'][0];
+    expect(model.fields).toMatchObject(imageOnly.fields);
+    expect(canConfigureModel(model, [model])).toBe(false);
+    await writeFile(path.join(testRoot, 'public', 'house.glb'), triangleGlb());
+    const withGlb = { ...model, fields: { ...model.fields, configuratorModel: '/house.glb' } };
+    current = await store.saveCollectionDraft('signature.models', [withGlb], current.revision, current.draftRevision);
+    expect(canConfigureModel((await store.readContent()).publishedCollections['signature.models'][0])).toBe(false);
+    current = await store.publishDraft(current.revision, current.draftRevision);
+    model = current.publishedCollections['signature.models'][0];
+    expect(canConfigureModel(model, [model])).toBe(true);
+    const hidden = { ...model, fields: { ...model.fields, gridVisibility: 'hidden', configureVisibility: 'hidden' } };
+    current = await store.saveCollectionDraft('signature.models', [hidden], current.revision, current.draftRevision);
+    current = await store.publishDraft(current.revision, current.draftRevision);
+    model = current.publishedCollections['signature.models'][0];
+    expect(canConfigureModel(model, [model])).toBe(false);
+    expect(resolveConfigurator(model, [model])?.url).toBe('/house.glb');
+    current = await store.saveCollectionDraft('signature.models', [imageOnly], current.revision, current.draftRevision);
+    await store.publishDraft(current.revision, current.draftRevision);
+    expect((await store.readContent()).publishedCollections['signature.models'][0]).toEqual(imageOnly);
+  });
+  it('rejects unsafe grid images and an explicitly selected video hero without its films', async () => {
+    const store = await import('./siteContentStore');
+    await expect(store.saveCollectionDraft('signature.models', [{ id: 'retreat', fields: { name: 'Retreat', gridImage: 'https://example.com/house.webp' } }], 0, 0)).rejects.toThrow(/local image path/);
+    let current = await store.saveCollectionDraft('signature.models', [{ id: 'retreat', fields: { name: 'Retreat', mediaMode: 'video', poster: '/photo.webp', posterAlt: 'Retreat exterior' } }], 0, 0);
+    current = await store.saveCollectionDraft('signature.plans', [{ id: 'plan', fields: { modelId: 'retreat', name: 'Home', area: 'On request', price: 'On request', spaces: 'On request' } }], current.revision, current.draftRevision);
+    await expect(store.publishDraft(current.revision, current.draftRevision)).rejects.toThrow(/orbitFilm is required for a video hero/);
   });
   it.each(['missing-house', 'tengo'])('rejects an added house linked to a missing or disabled source %s', async source => {
     const store = await import('./siteContentStore');

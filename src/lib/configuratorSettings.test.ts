@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveConfigurator, configuratorSettingsError } from './configuratorSettings';
+import { resolveConfigurator, configuratorSettingsError, canConfigureModel } from './configuratorSettings';
 
 describe('model-specific walkthrough configuration', () => {
   it.each(['forza','tengo','kray'])('selects the supplied %s house, not the default Forza geometry', id => {
@@ -28,6 +28,15 @@ describe('model-specific walkthrough configuration', () => {
     const linked = { id: 'retreat', fields: { name: 'Retreat', configuratorSource: 'custom', finish_ext_roof: '09' } };
     expect(resolveConfigurator(linked, [source, linked])).toMatchObject({ slug: 'retreat', name: 'Retreat', url: '/api/site-media/custom.glb', scale: .001, defaults: { ext_roof: '09' }, mapping: { ext_wall: ['Facade'] } });
     expect(resolveConfigurator({ id: 'new-house', fields: { configuratorSource: 'tengo' } })?.url).toContain('/tengo-');
+  });
+  it('shows Configure only for available geometry and retains links when a button is hidden', () => {
+    expect(canConfigureModel({ id: 'krov', fields: { name: 'Krov' } })).toBe(false);
+    expect(canConfigureModel({ id: 'tish', fields: { mediaMode: 'image' } })).toBe(true);
+    const hidden = { id: 'tish', fields: { configureVisibility: 'hidden' } };
+    expect(canConfigureModel(hidden)).toBe(false);
+    expect(resolveConfigurator(hidden)?.profile).toBe('tish');
+    expect(canConfigureModel({ id: 'retreat', fields: { configuratorModel: '/house.glb' } })).toBe(true);
+    expect(canConfigureModel({ id: 'retreat', fields: { configuratorModel: '/house.html' } })).toBe(false);
   });
   it('rejects broken, circular and ambiguous model links', () => {
     const a = { id: 'a', fields: { configuratorSource: 'b' } };

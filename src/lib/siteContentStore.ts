@@ -456,7 +456,7 @@ function validatePublishCollections(collections: ContentCollections, previousCol
     if (model.fields.configuratorSource && !settings) throw new Error(`Signature models / ${model.id}: linked 3D model is missing, disabled or links back to this house. Choose a valid model before publishing.`);
     if (!baseSignatureIds.has(model.id)) {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(model.id)) throw new Error(`Signature models / ${model.id}: use a lowercase model ID with hyphens for its Models page and configurator links.`);
-      if (!settings) throw new Error(`Signature models / ${model.id}: a working 3D model is required. Link a model from the house library or upload a GLB before publishing.`);
+
     }
     const rates = collections[pricingCollection]?.find(item => item.id === model.id)?.fields ?? {};
     for (const [zone, application] of Object.entries(configuratorApplications)) {
@@ -466,11 +466,13 @@ function validatePublishCollections(collections: ContentCollections, previousCol
     }
     if (!signaturePlans.some(plan => plan.fields.modelId === model.id)) throw new Error(`Signature models / ${model.id}: add at least one plan.`);
     if (baseSignatureIds.has(model.id)) continue;
-    for (const key of ["orbitFilm", "detailFilm", "poster", "posterAlt", "exploreAction"]) if (!model.fields[key]?.trim()) throw new Error(`Signature models / ${model.id}: ${key} is required.`);
+    for (const key of ["poster", "posterAlt"]) if (!model.fields[key]?.trim()) throw new Error(`Signature models / ${model.id}: ${key} is required.`);
+    const videoMode = model.fields.mediaMode === "video" || (!model.fields.mediaMode && Boolean(model.fields.orbitFilm));
+    if (videoMode) for (const key of ["orbitFilm", "detailFilm"]) if (!model.fields[key]?.trim()) throw new Error(`Signature models / ${model.id}: ${key} is required for a video hero.`);
     const features = JSON.parse(model.fields.features || "[]") as unknown;
-    if (!Array.isArray(features) || features.length !== 3 || features.some(item => !item || typeof item !== "object" || typeof item.title !== "string" || !item.title.trim() || typeof item.copy !== "string" || !item.copy.trim())) throw new Error(`Signature models / ${model.id}: complete all three story cards.`);
+    if (!Array.isArray(features) || features.length > 3 || features.some(item => !item || typeof item !== "object" || typeof item.title !== "string" || !item.title.trim() || typeof item.copy !== "string" || !item.copy.trim())) throw new Error(`Signature models / ${model.id}: story cards need a heading and description, or remove unused cards.`);
     const gallery = JSON.parse(model.fields.gallery || "[]") as unknown;
-    if (!Array.isArray(gallery) || !gallery.length || gallery.some(item => !item || typeof item !== "object" || typeof item.id !== "string" || !item.id || typeof item.label !== "string" || !item.label.trim() || typeof item.image !== "string" || !item.image || typeof item.alt !== "string" || !item.alt.trim())) throw new Error(`Signature models / ${model.id}: add a described preview image.`);
+    if (!Array.isArray(gallery) || gallery.some(item => !item || typeof item !== "object" || typeof item.id !== "string" || !item.id || typeof item.label !== "string" || !item.label.trim() || typeof item.image !== "string" || !item.image || typeof item.alt !== "string" || !item.alt.trim())) throw new Error(`Signature models / ${model.id}: describe every preview image, or leave the gallery empty to use the hero image.`);
   }
   for (const [id, items] of Object.entries(collections)) {
     const definition = collectionDefinitionsById.get(id);

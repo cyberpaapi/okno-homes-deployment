@@ -45,6 +45,11 @@ export const collectionDefinitions: readonly CollectionDefinition[] = [
     id: "signature.models", pageId: "signature", label: "Signature model roster", itemLabel: "model", maxItems: 24,
     fields: [
       { key: "name", label: "Model name", kind: "text", required: true },
+      { key: "gridImage", label: "Collection grid image", kind: "image" },
+      { key: "gridImageAlt", label: "Collection image description", kind: "text" },
+      { key: "gridVisibility", label: "Show in collection grid", kind: "choice", options: [{ label: "Shown", value: "shown" }, { label: "Hidden", value: "hidden" }] },
+      { key: "mediaMode", label: "Model hero media", kind: "choice", options: [{ label: "Image only", value: "image" }, { label: "Existing rotation video", value: "video" }] },
+      { key: "configureVisibility", label: "Configure button", kind: "choice", options: [{ label: "Automatic when 3D is available", value: "auto" }, { label: "Hidden", value: "hidden" }] },
       { key: "configuratorMode", label: "3D experience", kind: "choice", options: [{label: "Walkthrough configurator", value: "auto"}, {label: "Previous viewer", value: "legacy"}] },
       { key: "configuratorModel", label: "3D house GLB", kind: "model" },
       { key: "configuratorSource", label: "Linked 3D model", kind: "text" },

@@ -62,3 +62,8 @@ export function resolveConfigurator(model: ContentItem, roster: ContentItem[] = 
     mapping: Object.fromEntries(configuratorZones.map(([zone]) => [zone, (fields[`meshes_${zone}`] || '').split('\n').map(s => s.trim()).filter(Boolean)])),
   };
 }
+
+/** Button availability is separate from geometry links and material mapping. */
+export function canConfigureModel(model: ContentItem, roster: ContentItem[] = []): boolean {
+  return model.fields.configureVisibility !== "hidden" && Boolean(resolveConfigurator(model, roster));
+}
