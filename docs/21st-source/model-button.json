@@ -1,0 +1,13 @@
+{
+  "url": "https://21st.dev/@Shatlyk1011/components/motion-button",
+  "author": "Shatlyk1011",
+  "demoId": 10384,
+  "componentId": 7086,
+  "retrieved": "2026-12-04",
+  "usage": {
+    "takers30d": 77,
+    "installs": 72
+  },
+  "adaptation": "Actual expanding-circle, offset arrow and text-inversion CTA source adapted inside semantic model links; gold/black palette and existing Manrope; reduced-motion and keyboard focus. Grid remains borderless.",
+  "dependencies": "Existing lucide-react; no package change"
+}
