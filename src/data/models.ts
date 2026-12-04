@@ -402,3 +402,16 @@ export const gazePrototype: OknoModel = {
 };
 
 export const forza = oknoModels.find((model) => model.slug === "forza")!;
+
+/** Additional supplied house renders. Area and price await company confirmation. */
+export const suppliedRenderModels: OknoModel[] = [
+  { slug: "krov", name: "Krov" },
+  { slug: "x2", name: "X2" },
+  { slug: "x3", name: "X3" },
+].map((model, index): OknoModel => ({
+  ...model, number: 13 + index, category: "home", sourceUrl: "",
+  description: "A house design from the supplied OKNO model collection.",
+  variants: [{ name: model.slug === "x2" ? "2 BHK" : "Home", areaSqFt: 0,
+    areaDisplay: "Area on request", spaces: ["Details on request"],
+    price: { display: "Price on request", sourceDisplay: "Supplied render; price not provided", status: "needs-company-confirmation" } }],
+}));

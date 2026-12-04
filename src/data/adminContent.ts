@@ -78,7 +78,7 @@ const sharedHomeSections: readonly ContentSection[] = [
     { id: "home.signature.heading-1", label: "Heading · first line", kind: "text", defaultValue: "Meet Forza." },
     { id: "home.signature.heading-2", label: "Heading · second line", kind: "text", defaultValue: "Every angle, considered." },
     { id: "home.signature.mobile-heading-2", label: "Phone heading · second line", kind: "text", defaultValue: "Every angle, considered." },
-    { id: "home.signature.copy", label: "Closing copy", kind: "text", defaultValue: "Six homes, each resolved to the last detail." },
+    { id: "home.signature.copy", label: "Closing copy", kind: "text", defaultValue: "Distinct homes, each resolved to the last detail." },
     { id: "home.signature.action", label: "Models button", kind: "text", defaultValue: "View the collection" },
     { id: "home.signature.action-href", label: "Models button destination", kind: "text", defaultValue: "/models/signature", help: "Same-site path beginning with /." },
   ] },
@@ -236,6 +236,8 @@ export const signatureGalleryDefaults: Record<string, ContentItem[]> = Object.fr
 
 const signatureCommonSections: readonly ContentSection[] = [
   { id: "signature-controls", label: "Collection controls", fields: [
+    { id: "models.signature.grid-title", label: "Collection grid heading", kind: "text", defaultValue: "Signature models" },
+    { id: "models.signature.grid-description", label: "Collection grid introduction", kind: "text", defaultValue: "Find the home for your land." },
       { id: "models.signature.enquire-prefix", label: "Enquiry button prefix", kind: "text", defaultValue: "Enquire about" },
       { id: "models.signature.collection-count", label: "Full collection count", kind: "text", defaultValue: "Six precision engineered homes" },
       { id: "models.signature.count-qualifier", label: "Filtered collection description", kind: "text", defaultValue: "precision engineered" },
