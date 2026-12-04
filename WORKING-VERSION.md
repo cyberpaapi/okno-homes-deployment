@@ -1,3 +1,9 @@
+# Current checkout and model collection authority — 4 December 2026
+
+The final website source is `/home/CodeAcc2007/Work Drive/Work Projects/OKNO Homes/website`, branch `codex/model-collection-2026-12-04`, canonical remote `https://github.com/cyberpaapi/okno-homes-deployment.git`. It starts from local `8443f199` / deployed `a057be4` with equal Git tree. Dated prior workspaces are archival references; the shared Git repository and dependencies must be relocated with their worktree/symlink relationships preserved. Current feature scope and editability are in [the model collection record](docs/model-collection.md). The external finishing harness binds current source and issue OKNO-096. Older canonical paths and deployment instructions below are historical.
+
+Owner authorizes the borderless house grid, existing-film/static model experiences, editable grid/hero content and optional later GLB Configure integration. Preserve the existing configurator engine, model binaries, materials and prices; no new videos. Use the existing CodeAcc2007 Render Free review target under its prior release authority, never Aryan's deployment. No auth/storage/billing or live CMS mutation. Local ports remain3134/3140. Independent interaction and image-source rubric reviews are required; no broad issue hunt.
+
 # Current working version
 
 - **Version:** `final-showcase-2026-10-05`
