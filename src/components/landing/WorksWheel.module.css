@@ -35,3 +35,8 @@
 }
 @media(max-width:520px){.section[data-compact=true] .controls{display:grid;grid-template-columns:1fr 1fr}.section[data-compact=true] .action{grid-column:1/-1;margin-left:0}.arrow,.action{width:100%;min-width:0}}
 @media(max-width:400px){.section[data-compact=true] .sticky{height:620px}.arrow,.action{font-size:var(--type-size-caption, 11px)}}
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .section { background-color:var(--page-paper); background-image:var(--page-paper-fibre); color:var(--page-ink); }
+:global([data-page-background="paper"]) .section::before, :global([data-page-background="paper"]) .section::after { background:transparent; }

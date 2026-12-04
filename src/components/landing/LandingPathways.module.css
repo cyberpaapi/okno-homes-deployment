@@ -229,3 +229,12 @@
   .signatureClosing p { max-width: 32ch; }
   .signature::before, .signature::after { display: none; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .signature, :global([data-page-background="paper"]) .editorial { background-color:var(--page-paper); background-image:var(--page-paper-fibre); color:var(--page-ink); }
+
+:global([data-page-background="paper"]) .signatureHeading,
+:global([data-page-background="paper"]) .signatureClosing { color:var(--page-ink); }
+:global([data-page-background="paper"]) .signatureHeading > span { color:var(--page-muted); }
+:global([data-page-background="paper"]) .signatureClosing p { text-shadow:none; }

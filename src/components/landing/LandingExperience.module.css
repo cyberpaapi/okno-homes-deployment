@@ -35,3 +35,8 @@
 @media (prefers-reduced-motion: reduce) {
   .page * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page, :global([data-page-background="paper"]) .timelineField { background-color:var(--page-paper); background-image:var(--page-paper-fibre); color:var(--page-ink); }
+:global([data-page-background="paper"]) .timelineField::before, :global([data-page-background="paper"]) .timelineField::after { background:transparent; }

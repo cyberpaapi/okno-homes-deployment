@@ -171,3 +171,8 @@
 
 .heading{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 6vw;margin:0 0 48px}.heading .title{padding:0;margin:0}.processLink{flex-shrink:0;font-size:var(--type-size-caption, var(--okno-button)); font-family: var(--type-font-heading, var(--okno-font-heading)) !important; letter-spacing: 0.01em;}
 @media(max-width:999px),(max-height:649px),(prefers-reduced-motion:reduce){.heading{padding:0;align-items:flex-start;flex-direction:column;margin-bottom:36px;gap:20px}.processLink{gap:48px}}
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .section, :global([data-page-background="paper"]) .copy p { color:var(--page-ink); }
+:global([data-page-background="paper"]) .title em, :global([data-page-background="paper"]) .number, :global([data-page-background="paper"]) .days { color:var(--page-muted); }
