@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { ChevronDown, ExternalLink, FileImage, Film, LockKeyhole, Save, Send, Type, UploadCloud } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -22,7 +22,7 @@ import localPorts from "../../../config/local-ports.json";
 import styles from "./AdminStudio.module.css";
 import { preferNewerSnapshot } from "./snapshotOrder";
 import type { GeocodePlace } from "@/lib/projectGeocoding";
-import { signatureModelDefaults, signaturePlanDefaults } from "@/lib/signatureCollections";
+import { signatureModelDefaults, signaturePlanDefaults, resolveSignatureModelRecord } from "@/lib/signatureCollections";
 import { footerLinkDefaults } from "@/lib/footerLinkCollections";
 import { parseProcessDayRange } from "@/lib/processDayRange";
 import SignatureModelPanel from "./SignatureModelPanel";
@@ -247,6 +247,15 @@ function FieldEditor({ field, value, published, changed, busy, onChange, onSave,
   </div>;
 }
 
+// Keep first-open state local so expanding one model does not rerender the whole studio.
+function SignatureEditorTray({ summary, children }: { summary: ReactNode; children: (ready: boolean) => ReactNode }) {
+  const [ready, setReady] = useState(false);
+  return <details className={styles.modelTray}>
+    <summary onClick={() => setReady(true)}>{summary}</summary>
+    <div className={styles.modelBody}>{children(ready)}</div>
+  </details>;
+}
+
 export default function AdminStudio({ passwordless = false }: { passwordless?: boolean }) {
   const [selectedId, setSelectedId] = useState("homepage");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(true);
@@ -463,9 +472,8 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
       const key = sectionId === "press-intro" ? "journal.press" : sectionId === "notes-intro" ? "journal.notes" : sectionId === "archive" ? "journal.articles" : "";
       return definitions.filter(definition => definition.id === key);
     }
-    if (page.id === "signature" && sectionId.endsWith("-explore")) {
-      return definitions.filter(definition => definition.id === `signature.gallery.${sectionId.slice(0, -8)}`);
-    }
+    // Signature galleries are edited in the unified model panel.
+    if (page.id === "signature") return [];
     if (page.id === "footer" && sectionId.startsWith("footer-") && ["footer-homes", "footer-explore", "footer-okno"].includes(sectionId)) {
       return definitions.filter(definition => definition.id === `footer.links.${sectionId.slice(7)}`);
     }
@@ -493,6 +501,10 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
     const roster = collectionFor(collectionDefinitionsForPage("signature").find(definition => definition.id === "signature.models")!);
     const plans = collectionFor(collectionDefinitionsForPage("signature").find(definition => definition.id === "signature.plans")!);
     const prices = collectionFor(collectionDefinitionsForPage("signature").find(d => d.id === pricingCollection)!);
+    const modelValues = {
+      ...Object.fromEntries(visibleSections.flatMap(section => section.fields).map(field => [field.id, field.defaultValue])),
+      ...(snapshot?.published ?? {}), ...previewValues,
+    };
     const baseIds = new Set(signatureModelDefaults.map(item => item.id));
     const customIds = new Set(roster.map(item => item.id));
     const previousModels = new Map<string, ContentItem>(signatureModelDefaults.map(item => [item.id,item]));
@@ -508,32 +520,41 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
       while (customIds.has(`new-model-${index}`)) index++;
       const id = `new-model-${index}`;
       setLocalCollections(previous => ({ ...previous,
-        "signature.models": [...roster, { id, fields: { name: `New model ${index}`, exploreAction: "Explore details", features: JSON.stringify([{ title: "", copy: "" },{ title: "", copy: "" },{ title: "", copy: "" }]), gallery: "[]" } }],
+        "signature.models": [...roster, { id, fields: { name: `New model ${index}`, mediaMode: "image", gridVisibility: "shown", configureVisibility: "auto", exploreAction: "Explore details", features: "[]", gallery: "[]" } }],
         "signature.plans": [...plans, { id: `${id}-plan-1`, fields: { modelId: id, name: "Studio", area: "Area on request", price: "Price on request", spaces: "Spaces on request" } }],
       }));
     };
     return <>
-      <div className={styles.signatureToolbar}><div><strong>Signature model library</strong><p>{roster.length} models · Open a model for its media, story, Explore detail, preview images and plans.</p></div><ActionButton type="button" disabled={busy || !snapshot || roster.length >= 24} onClick={addModel}>Add model</ActionButton></div>
-      <details className={styles.modelTray}><summary><span className={styles.sectionName}>Configurator materials and pricing</span><ChevronDown size={20} /></summary>
-        {collectionPanel(collectionDefinitionsForPage("signature").find(d => d.id === pricingCollection)!)}
-      </details>
+      <div className={styles.signatureToolbar}><div><strong>Signature model library</strong><p>{roster.length} models · Open a model for its grid image, visibility, opening media, Explore images and plans. Move models to set the grid order; 3D configuration can be added later.</p></div><ActionButton type="button" disabled={busy || !snapshot || roster.length >= 24} onClick={addModel}>Add model</ActionButton></div>
+      <SignatureEditorTray summary={<><span className={styles.sectionName}>Configurator materials and pricing</span><ChevronDown size={20} /></>}>
+        {ready => ready ? collectionPanel(collectionDefinitionsForPage("signature").find(d => d.id === pricingCollection)!) : null}
+      </SignatureEditorTray>
       {visibleSections.filter(section => !/^(forza|kray|gaze|tengo|trib|octapod)-/.test(section.id)).map((section,index) => sectionPanel(section,index))}
       {roster.map((record,index) => {
         const ownedPlans = plans.filter(plan => plan.fields.modelId === record.id);
         const ownedSections = visibleSections.filter(section => section.id.startsWith(`${record.id}-`) && !section.id.includes("-plan-"));
-        return <details key={`${page.id}:model:${record.id}`} className={styles.modelTray}>
-          <summary><span className={styles.sectionOrder}>{String(index+1).padStart(2,"0")}</span><span className={styles.sectionName}>{record.fields.name || record.id}<small>{ownedPlans.length} {ownedPlans.length === 1 ? "plan" : "plans"} · rotation, story, Explore and previews</small></span><ChevronDown size={20} aria-hidden="true" /></summary>
-          <div className={styles.modelBody}>
-            {baseIds.has(record.id) && ownedSections.map((section,sectionIndex) => sectionPanel(section,sectionIndex))}
+        const displayRecord = resolveSignatureModelRecord(record, modelValues);
+        const galleryDefinition = collectionDefinitionsForPage("signature").find(definition => definition.id === `signature.gallery.${record.id}`);
+        if (!Object.hasOwn(record.fields, "gallery") && galleryDefinition) {
+          displayRecord.fields.gallery = JSON.stringify(collectionFor(galleryDefinition).map(item => ({ id: item.id, ...item.fields })));
+        }
+        const supportSections = ownedSections.map(section => ({
+          ...section,
+          label: `${section.label} · ${section.id.endsWith("-media") ? "description and typography" : "typography"}`,
+          note: "Model content and images are edited in the model controls above. These controls retain the connected typography and accessible rotation description.",
+          fields: section.fields.filter(field => field.id.endsWith(".orbit-description")),
+        })).filter(section => section.fields.length || section.typography?.length);
+        return <SignatureEditorTray key={`${page.id}:model:${record.id}`} summary={<><span className={styles.sectionOrder}>{String(index+1).padStart(2,"0")}</span><span className={styles.sectionName}>{record.fields.name || record.id}<small>{ownedPlans.length} {ownedPlans.length === 1 ? "plan" : "plans"} · grid, opening, Explore and previews</small></span><ChevronDown size={20} aria-hidden="true" /></>}>
+          {contentReady => <>
             <SignatureModelPanel
-              model={record} roster={roster} siteOrigin={siteOrigin} plans={ownedPlans} builtIn={baseIds.has(record.id)} disabled={busy || !snapshot}
+              model={displayRecord} roster={roster} siteOrigin={siteOrigin} plans={ownedPlans} builtIn={baseIds.has(record.id)} disabled={busy || !snapshot} contentReady={contentReady}
               canMoveUp={index > 0} canMoveDown={index < roster.length - 1}
               onMoveModel={direction => setLocalCollections(previous => {
                 const next = [...roster]; const target = index + direction;
                 [next[index], next[target]] = [next[target], next[index]];
                 return { ...previous, "signature.models": next };
               })}
-              onModelChange={updated => setLocalCollections(previous => ({ ...previous, "signature.models": roster.map(item => item.id === updated.id ? updated : item) }))}
+              onModelChange={updated => setLocalCollections(previous => ({ ...previous, "signature.models": (previous["signature.models"] ?? roster).map(item => item.id === updated.id ? updated : item) }))}
               onModelIdChange={nextId => {
                 if (!nextId || roster.some(item => item.id === nextId && item.id !== record.id)) return false;
                 if (nextId === record.id) return true;
@@ -556,9 +577,10 @@ export default function AdminStudio({ passwordless = false }: { passwordless?: b
                 return { url: result.url, detailUrl: result.detailUrl, posterUrl: result.posterUrl };
               }}
             />
+            {supportSections.map((section,sectionIndex) => sectionPanel(section,sectionIndex))}
             {visibleSections.filter(section => section.id.startsWith(`${record.id}-plan-`)).map((section,planIndex) => sectionPanel({ ...section, label: `${section.label} · typography`, fields: [] }, planIndex))}
-          </div>
-        </details>;
+          </>}
+        </SignatureEditorTray>;
       })}
       {restorable.length > 0 && <details className={styles.restoreItems}><summary>Restore removed models ({restorable.length})</summary><div>{restorable.map(item => <div key={item.id}><span>{item.fields.name || item.id}</span><ActionButton type="button" variant="quiet" disabled={busy || !snapshot || roster.length >= 24} onClick={() => setLocalCollections(previous => ({ ...previous, "signature.models": [...roster,item], "signature.plans": [...plans,...[...previousPlans.values()].filter(plan => plan.fields.modelId === item.id && !plans.some(current => current.id === plan.id))] }))}>Restore</ActionButton></div>)}</div></details>}
       {!roster.length && <p className={styles.unmapped}>Add a Signature model before publishing.</p>}
