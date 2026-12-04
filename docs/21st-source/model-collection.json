@@ -1,0 +1,14 @@
+{
+  "url": "https://21st.dev/@kokonutd/components/kokonut-lightbox-grid",
+  "author": "kokonutd",
+  "demoId": 39859,
+  "componentId": 22767,
+  "retrieved": "2026-12-04",
+  "referenceCopy": "Private model-collection-workspace/reference/21st-kokonut-lightbox-grid.tsx",
+  "observedUsage": {
+    "takers30d": 122,
+    "installs": 9
+  },
+  "adaptation": "Measured thumbnail rectangle to full product image transform and crop, reverse return/focus restoration and reduced motion for model navigation. Equal borderless product grid replaces mixed gallery; no decorative counter or photo-only lightbox. Rendered behavior verification pending.",
+  "packageChanges": "None; existing next and Motion dependencies."
+}
