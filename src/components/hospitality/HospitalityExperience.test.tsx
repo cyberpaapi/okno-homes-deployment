@@ -40,9 +40,9 @@ afterAll(() => {
 describe("HospitalityExperience", () => {
   it.each(['forest', 'pearl'])('seeds the %s background and retains the photograph caption contrast', background => {
     const { container } = render(<HospitalityExperience initialBackground={background} />);
-    expect(container.querySelector('main')).toHaveAttribute('data-background', background);
+    expect(container.querySelector('main')).toHaveAttribute('data-background', background === 'pearl' ? 'paper' : background);
     expect([...container.querySelectorAll('canvas[data-palette]')].map(canvas => canvas.getAttribute('data-palette'))).toEqual(background === 'pearl' ? [] : ['forest']);
-    expect(container.querySelector('[data-hospitality-pearl-background]') !== null).toBe(background === 'pearl');
+    expect(container.querySelector('[data-journal-paper-background]') !== null).toBe(background === 'pearl');
     expect(document.querySelector('[data-site-header]')).toHaveAttribute('data-tone', background === 'pearl' ? 'light' : 'dark');
     expect(screen.getByRole('heading', { name: 'Built to welcome. Designed to perform.' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Lakewood hospitality buildings/i })).toBeInTheDocument();

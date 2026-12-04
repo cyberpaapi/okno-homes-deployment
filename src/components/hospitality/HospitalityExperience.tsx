@@ -12,7 +12,7 @@ import { TextBlockAnimation } from "./21st/TextBlockAnimation";
 import { HospitalityIntro } from "./HospitalityIntro";
 import { HospitalityResult } from "./HospitalityResult";
 import { HospitalityTextLens } from "./HospitalityTextLens";
-import { HospitalityPearlBackground } from "./HospitalityPearlBackground";
+import { JournalPaperBackground, resolvePageBackground } from "@/components/PageBackground/PageBackground";
 import styles from "./HospitalityExperience.module.css";
 import { atlasProjects, type AtlasProject } from '@/data/projectAtlas';
 import { initialHospitalitySelections, resolveHospitalitySelections } from '@/data/hospitalitySelectedWork';
@@ -43,11 +43,11 @@ export default function HospitalityExperience({ initialProjects = atlasProjects,
   const closingAction = useSiteContent('hospitality.closing.action', 'Consultation');
   const closingHref = useSiteContent('hospitality.closing.action-href', enquiryHref);
   const backgroundChoice = useSiteContent('hospitality.background', initialBackground);
-  const background = backgroundChoice === 'pearl' ? 'pearl' : 'forest';
+  const background = resolvePageBackground(backgroundChoice);
   return (
     <main className={styles.page} data-route="hospitality" data-background={background}>
-      {background === 'pearl' ? <HospitalityPearlBackground /> : <SilkBackground palette="forest" className={`${styles.viewportBackground} ${styles.forestCanvas}`} maxPixels={620_000} fps={24} interactive={false} />}
-      <Header variant="immersive" tone={background === 'pearl' ? 'light' : 'dark'} enquiryHref={enquiryHref} />
+      {background === 'paper' ? <JournalPaperBackground className={styles.viewportBackground} /> : <SilkBackground palette="forest" className={`${styles.viewportBackground} ${styles.forestCanvas}`} maxPixels={620_000} fps={24} interactive={false} />}
+      <Header variant="immersive" tone={background === 'paper' ? 'light' : 'dark'} enquiryHref={enquiryHref} />
 
       <div className={styles.opening}>
         <HospitalityIntro enquiryHref={enquiryHref} />
@@ -60,7 +60,7 @@ export default function HospitalityExperience({ initialProjects = atlasProjects,
       <div className={styles.atmosphere}>
         {selectedWork.length > 0 && <section id="projects" data-type-section="hospitality.projects" className={styles.projects} aria-labelledby="projects-title" data-header-tone="dark">
           <h2 id="projects-title" className={styles.srOnly} data-type-field={"hospitality.selected.heading"}>{selectedHeading}</h2>
-          <TextBlockAnimation blockColor={background === 'pearl' ? '#637c5f' : '#b9cbb8'} className={styles.blockHeading}>
+          <TextBlockAnimation blockColor={background === 'paper' ? '#637c5f' : '#b9cbb8'} className={styles.blockHeading}>
             <h2 aria-hidden="true" data-type-field={"hospitality.selected.heading"}><HospitalityTextLens text={selectedHeading} /></h2>
           </TextBlockAnimation>
           <HospitalityGallery projects={selectedWork} />
@@ -72,7 +72,7 @@ export default function HospitalityExperience({ initialProjects = atlasProjects,
 
         <section className={styles.enquire} data-type-section="hospitality.enquiry" aria-labelledby="enquire-title" data-header-tone="dark">
           <h2 id="enquire-title" className={styles.srOnly} data-type-field={"hospitality.closing.heading"}>{closingHeading}</h2>
-          <TextBlockAnimation blockColor={background === 'pearl' ? '#637c5f' : '#b9cbb8'} duration={0.42} className={styles.enquireTitle}>
+          <TextBlockAnimation blockColor={background === 'paper' ? '#637c5f' : '#b9cbb8'} duration={0.42} className={styles.enquireTitle}>
             <h2 aria-hidden="true" data-type-field={"hospitality.closing.heading"}><HospitalityTextLens text={closingHeading} /></h2>
           </TextBlockAnimation>
           <p className={styles.closingCopy}>{closingCopy}</p>

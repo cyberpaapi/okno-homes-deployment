@@ -202,7 +202,7 @@
 
 /* Route-local pearl variant: photographs keep their existing dark overlays and
    light captions. Only copy placed directly over the silk changes contrast. */
-.page[data-background="pearl"] {
+.page[data-background="paper"] {
   --hospitality-foreground: #20372c;
   --hospitality-muted: #344b3c;
   --hospitality-timeline-sage: #2c4a35;
@@ -220,8 +220,8 @@
   background: #f3f4ed;
   color: var(--hospitality-foreground);
 }
-.page[data-background="pearl"] :focus-visible { outline-color: #395e44; }
-.page[data-background="pearl"] :global([data-hospitality-action="opening"]:focus-visible) { outline-color: #dfd4b2; }
+.page[data-background="paper"] :focus-visible { outline-color: #395e44; }
+.page[data-background="paper"] :global([data-hospitality-action="opening"]:focus-visible) { outline-color: #dfd4b2; }
 .page :global([data-type-section="hospitality.result"]) {
   /* Only the result's surrounding section becomes transparent; its photographic
      reveal, dark image overlays and light captions retain their own surfaces. */
@@ -230,14 +230,14 @@
 
 /* The fixed header is portalled to body. Keep its small active/hovered desktop
    links dark enough over the pearl folds, without changing the dark menu. */
-:global(body):has(.page[data-background="pearl"]) :global([data-site-header][data-tone="light"] > div > nav > a) {
+:global(body):has(.page[data-background="paper"]) :global([data-site-header][data-tone="light"] > div > nav > a) {
   color: #344b3c;
 }
-:global(body):has(.page[data-background="pearl"]) :global([data-site-header][data-tone="light"] > div > nav > a:is([aria-current="page"], :hover, :focus-visible)) {
+:global(body):has(.page[data-background="paper"]) :global([data-site-header][data-tone="light"] > div > nav > a:is([aria-current="page"], :hover, :focus-visible)) {
   color: #59401b;
 }
 
-:global(body):has(.page[data-background="pearl"]) :global([data-site-header] [data-type-field="header.action.enquire"]) {
+:global(body):has(.page[data-background="paper"]) :global([data-site-header] [data-type-field="header.action.enquire"]) {
   --action-field: #254b37;
   --action-border: #315c42;
   --action-ink: #f4f5ed;
