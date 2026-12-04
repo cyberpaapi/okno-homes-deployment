@@ -282,15 +282,29 @@
 
 /* Derive first-paint contrast from the page's rendered theme as well as the
    CMS-driven logo choice, including unsaved iframe previews. */
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] { color: #20372c; }
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .brandLine,
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .linkGroup h2,
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .footerBottomInner { color: #344b3c; }
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .socialLinks a {
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] { color: #20372c; }
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] .brandLine,
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] .linkGroup h2,
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] .footerBottomInner { color: #344b3c; }
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] .socialLinks a {
   color: #20372c;
   border-color: rgb(32 55 44 / 35%);
 }
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .socialLinks img { filter: none; }
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] .footerLogo img { filter: brightness(0); }
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] a:hover { color: #59401b; }
-:global(body):has(:global([data-route="hospitality"][data-background="pearl"])) .footer[data-tone="hospitality"] a:focus-visible { outline-color: #254b37; }
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] .socialLinks img { filter: none; }
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] .footerLogo img { filter: brightness(0); }
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] a:hover { color: #59401b; }
+:global(body):has(:global([data-route="hospitality"][data-background="paper"])) .footer[data-tone="hospitality"] a:focus-visible { outline-color: #254b37; }
+
+/* The route surface is shared with the selected Journal paper theme. */
+:global([data-page-background="paper"]) .footer { color:#203b2c; background:#f1e9dd var(--page-paper-fibre); }
+:global([data-page-background="paper"]) .footer .footerBottom { background:#e8ddd0 var(--page-paper-fibre); }
+:global([data-page-background="paper"]) .footer .linkGroup,
+:global([data-page-background="paper"]) .footer .footerBottomInner { color:#203b2c; }
+:global([data-page-background="paper"]) .footer .linkGroup h2,
+:global([data-page-background="paper"]) .footer .brandLine,
+:global([data-page-background="paper"]) .footer .footerBottomInner > :last-child { color:#4b6251; }
+:global([data-page-background="paper"]) .footer a:focus-visible { outline-color:#365843; }
+
+:global([data-page-background="paper"]) .footer .socialLinks a { color:#203b2c; border-color:#203b2c55; }
+:global([data-page-background="paper"]) .footer .socialLinks a:is(:hover,:focus-visible) { color:#59401b; border-color:#59401b; }
+:global([data-page-background="paper"]) .footer .footerMain { border-top-color:#203b2c30; }
