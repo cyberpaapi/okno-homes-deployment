@@ -234,7 +234,6 @@ export default function EnquiryForm({ isOpen }: EnquiryFormProps) {
                     {requestedModel && <input type="hidden" name="model" value={requestedModel} />}
                     {formFields()}
                     <SubtleButton type="submit" className={styles.submitAction}>{submitLabel}</SubtleButton>
-                    <p className={styles.helper}>{t("reassurance", "Every enquiry is read by our team and answered personally.")}</p>
                   </form>
                 </motion.div>
               </AnimatePresence>

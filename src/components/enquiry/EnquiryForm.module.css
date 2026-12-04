@@ -228,3 +228,7 @@
   border-radius: 18px;
 }
 .submitAction > span:last-child { width: 8px; height: 8px; flex: 0 0 8px; }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .formSide, :global([data-page-background="paper"]) .formInner { background-color:var(--page-paper); background-image:var(--page-paper-fibre); }
