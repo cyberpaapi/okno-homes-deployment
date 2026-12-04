@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Bath, BedDouble, Check, ChevronDown, CookingPot, House, Image as ImageIcon, PanelsTopLeft, ScanLine, SlidersHorizontal, Sofa, Trees, X } from "lucide-react";
+import { ArrowLeft, Bath, BedDouble, Check, ChevronDown, CookingPot, House, Image as ImageIcon, PanelsTopLeft, ScanLine, SlidersHorizontal, Sofa, Trees, X } from "lucide-react";
 import { pageImageLoader } from "@/lib/pageImageLoader";
 import {
   AnimatePresence,
@@ -25,9 +25,9 @@ import { getVideoSeekRequest, mapProgressToTime } from "./forzaMotion";
 import { useSiteCollection, useSiteCollectionsMap, useSiteContentMap } from "@/lib/useSiteContent";
 import { exploreVariantId } from "@/data/configurator/studio/variantIds";
 import { configurationHref } from "@/lib/configuratorHref";
-import { resolveConfigurator } from "@/lib/configuratorSettings";
+import { canConfigureModel } from "@/lib/configuratorSettings";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { parseSignatureFeatures, parseSignatureGallery, signatureModelDefaults, signaturePlanDefaults } from "@/lib/signatureCollections";
+import { parseSignatureFeatures, parseSignatureGallery, resolveSignatureModelRecord, signatureModelDefaults, signaturePlanDefaults } from "@/lib/signatureCollections";
 import { useImageOrientation } from "@/lib/useImageOrientation";
 
 type PlanFilter = "all" | "studio" | "2-bhk" | "3-bhk";
@@ -290,7 +290,7 @@ type ExperienceConfig = {
   frameRate: number;
   orbitDegrees?: 180 | 360;
   gallery: typeof forzaGallery;
-  features: [ExperienceFeature, ExperienceFeature, ExperienceFeature];
+  features: ExperienceFeature[];
 };
 
 const experienceBySlug: Record<string, ExperienceConfig> = {
@@ -513,12 +513,25 @@ const bentoCardVariants: Variants = {
   }),
 };
 
-export default function ForzaExperience({ models, initialModelSlug = "forza", initialDetailsOpen = false, initialVariantId = null }: {
+type ForzaExperienceProps = {
   models: OknoModel[];
   initialModelSlug?: string;
+  initialPlanFilter?: string;
   initialDetailsOpen?: boolean;
   initialVariantId?: string | null;
-}) {
+  onSelectModel?: (slug: string, filter?: string) => void;
+  onReturnToCollection?: () => void;
+  onMediaReady?: () => void;
+};
+
+export default function ForzaExperience(props: ForzaExperienceProps) {
+  const collections = useSiteCollectionsMap();
+  const roster = collections["signature.models"] ?? signatureModelDefaults;
+  if (!roster.length) return <main className={styles.emptyCollection}><h1>Signature models</h1><p>The collection is being updated.</p><a href="/models/signature">All models</a></main>;
+  return <ModelExperience {...props} />;
+}
+
+function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug = "forza", initialDetailsOpen = false, initialVariantId = null, onSelectModel, onReturnToCollection, onMediaReady }: ForzaExperienceProps) {
   const content = useSiteContentMap();
   const collections = useSiteCollectionsMap();
   const modelRecords = collections["signature.models"] ?? signatureModelDefaults;
@@ -549,14 +562,19 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
     }
     focusedPhonePicker.current = null;
   }, [compactControls]);
-  const [videoReady, setVideoReady] = useState(false);
+  const [readyMedia, setReadyMedia] = useState("");
+  const [failedMedia, setFailedMedia] = useState("");
+  const [timedOutMedia, setTimedOutMedia] = useState("");
+  const [failedPoster, setFailedPoster] = useState("");
+  const mediaReadyRef = useRef(onMediaReady);
+  useEffect(() => { mediaReadyRef.current = onMediaReady; }, [onMediaReady]);
   const [detailVisible, setDetailVisible] = useState(false);
   const initialModelExists = modelRecords.some(record => record.id === initialModelSlug);
   const [detailsOpen, setDetailsOpen] = useState(initialDetailsOpen && initialModelExists);
   const [linkedVariantId, setLinkedVariantId] = useState(initialVariantId);
   const [detailsOrigin, setDetailsOrigin] = useState<DetailsOrigin>({ x: 0, y: 0 });
   const [activeSlug, setActiveSlug] = useState(initialModelExists ? initialModelSlug : "forza");
-  const [planFilter, setPlanFilter] = useState<PlanFilter>("all");
+  const [planFilter, setPlanFilter] = useState<PlanFilter>(["studio", "2-bhk", "3-bhk"].includes(initialPlanFilter) ? initialPlanFilter as PlanFilter : "all");
   useEffect(() => {
     document.documentElement.removeAttribute("data-model-transition");
     try { sessionStorage.removeItem("okno-model-destination"); } catch {}
@@ -564,29 +582,31 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
   const orderedModels = modelRecords.flatMap((record, index): OknoModel[] => {
     const original = models.find(model => model.slug === record.id);
     const plans = planRecords.filter(plan => plan.fields.modelId === record.id);
-    if (!plans.length) return [];
+    const resolved = resolveSignatureModelRecord(record, content);
+
     return [{
       ...(original ?? { number: index + 1, slug: record.id, category: "home" as const, sourceUrl: "", description: record.fields.description || "" }),
-      name: original ? original.name : record.fields.name || record.id,
-      variants: plans.map((plan, planIndex) => ({
+      name: resolved.fields.name || original?.name || record.id,
+      variants: plans.length ? plans.map((plan, planIndex) => ({
         ...(original?.variants[planIndex] ?? { areaSqFt: 0, price: { display: "", sourceDisplay: "Client-managed", status: "verified" as const } }),
         name: plan.fields.name,
         areaDisplay: plan.fields.area,
         spaces: (plan.fields.spaces || "").split(" · ").filter(Boolean),
         price: { ...(original?.variants[planIndex]?.price ?? { sourceDisplay: "Client-managed", status: "verified" as const }), display: plan.fields.price },
-      })),
+      })) : original?.variants.length ? original.variants : [{ name: "Model details", areaSqFt: 0, areaDisplay: "Area on request", spaces: ["Spaces on request"], price: { display: "Price on request", sourceDisplay: "Client-managed", status: "needs-company-confirmation" as const } }],
     }];
   });
   const activeModel = orderedModels.find(model => model.slug === activeSlug) ?? orderedModels[0] ?? models[0]!;
-  const activeRecord = modelRecords.find(record => record.id === activeModel.slug);
-  const canConfigure = Boolean(activeRecord && resolveConfigurator(activeRecord, modelRecords));
+  const rawActiveRecord = modelRecords.find(record => record.id === activeModel.slug);
+  const activeRecord = rawActiveRecord ? resolveSignatureModelRecord(rawActiveRecord, content) : undefined;
+  const canConfigure = Boolean(rawActiveRecord && canConfigureModel(rawActiveRecord, modelRecords));
   const filteredModels = orderedModels.filter(
-    (model) => getPlanVariantIndex(model, planFilter) >= 0,
+    (model) => modelRecords.find(record => record.id === model.slug)?.fields.gridVisibility !== "hidden" && getPlanVariantIndex(model, planFilter) >= 0,
   );
   const activeVariantIndex = Math.max(0, getPlanVariantIndex(activeModel, planFilter));
   const activeVariant =
     activeModel.variants[activeVariantIndex] ?? activeModel.variants[0];
-  const sourceExperience = experienceBySlug[activeModel.slug] ?? experienceBySlug.forza;
+  const sourceExperience = experienceBySlug[activeModel.slug] ?? { videoSrc: "", detailVideoSrc: "", posterSrc: "", frameRate: 24, gallery: [], features: [] };
   const customFeatures = parseSignatureFeatures(activeRecord?.fields.features);
   const defaultGallery = sourceExperience.gallery.map((image, index) => ({
     id: `${activeModel.slug}-gallery-${index + 1}`,
@@ -596,30 +616,47 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
       alt: get(`${activeModel.slug}.gallery-${index + 1}.alt`, image.alt),
     },
   }));
-  const customGallery = parseSignatureGallery(activeRecord?.fields.gallery);
-  const galleryRecords = useSiteCollection(`signature.gallery.${activeModel.slug}`, defaultGallery);
+  const resolvedGallery = parseSignatureGallery(activeRecord?.fields.gallery);
+  const fallbackGallery = resolvedGallery.length ? resolvedGallery.map(image => ({ id: image.id, fields: image })) : defaultGallery;
+  const galleryRecords = useSiteCollection(`signature.gallery.${activeModel.slug}`, fallbackGallery);
+  const selectedGallery = rawActiveRecord && Object.hasOwn(rawActiveRecord.fields, "gallery")
+    ? parseSignatureGallery(rawActiveRecord.fields.gallery).map(image => ({ id: image.id, fields: image }))
+    : galleryRecords;
   const posterSrc = activeRecord?.fields.poster || get(`${activeModel.slug}.poster`, sourceExperience.posterSrc);
   const presentationModel: OknoModel = {
     ...activeModel,
-    name: get(`${activeModel.slug}.display-name`, activeRecord?.fields.name || activeModel.name),
+    name: activeRecord?.fields.name || activeModel.name,
   };
   const experience = {
     ...sourceExperience,
     videoSrc: activeRecord?.fields.orbitFilm || get(`${activeModel.slug}.orbit-film`, sourceExperience.videoSrc),
     detailVideoSrc: activeRecord?.fields.detailFilm || get(`${activeModel.slug}.detail-film`, sourceExperience.detailVideoSrc),
     posterSrc,
-    gallery: (customGallery.length ? customGallery.map(image => ({ id: image.id, fields: image })) : galleryRecords.length ? galleryRecords : [{ id: `${activeModel.slug}-poster`, fields: { label: "Exterior", image: posterSrc, alt: `${presentationModel.name} exterior` } }]).map((item): GalleryImage => ({
+    gallery: (selectedGallery.length ? selectedGallery : [{ id: `${activeModel.slug}-poster`, fields: { label: "Exterior", image: posterSrc, alt: `${presentationModel.name} exterior` } }]).map((item): GalleryImage => ({
       id: item.id,
       label: item.fields.label || "View",
       src: item.fields.image || posterSrc,
       alt: item.fields.alt || `${presentationModel.name} view`,
     })),
-    features: sourceExperience.features.map((feature, index) => ({
+    features: (activeRecord && Object.hasOwn(activeRecord.fields, "features") ? customFeatures : sourceExperience.features).map((feature, index) => ({
       title: customFeatures[index]?.title || get(`${activeModel.slug}.feature-${index + 1}.title`, feature.title),
       copy: customFeatures[index]?.copy || get(`${activeModel.slug}.feature-${index + 1}.copy`, feature.copy),
     })) as ExperienceConfig["features"],
   };
+  const imageOnly = activeRecord?.fields.mediaMode === "image" || !experience.videoSrc;
+  const staticPresentation = imageOnly || Boolean(prefersReducedMotion);
+  const mediaKey = `${activeModel.slug}:${experience.posterSrc}:${experience.videoSrc}`;
+  const videoReady = readyMedia === mediaKey;
+  const videoFailed = failedMedia === mediaKey;
+  const videoWaiting = timedOutMedia !== mediaKey;
+  const posterFailed = failedPoster === mediaKey;
   const scrubFrameRate = Math.min(experience.frameRate, MAX_SCRUB_FPS);
+
+  useEffect(() => {
+    if (staticPresentation || videoReady || videoFailed) return;
+    const timeout = window.setTimeout(() => setTimedOutMedia(mediaKey), 8000);
+    return () => window.clearTimeout(timeout);
+  }, [activeModel.slug, mediaKey, staticPresentation, videoReady, videoFailed]);
   const attachActiveVideo = useCallback((node: HTMLVideoElement | null) => {
     // Ignore a keyed video's late null ref so it cannot detach the scrub
     // controller from the replacement video.
@@ -668,7 +705,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
   });
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (staticPresentation || videoFailed) return;
 
     const video = videoRef.current;
     if (!video) return;
@@ -695,7 +732,8 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
       targetProgressRef.current = initialProgress;
       requestedFrameRef.current = Math.round(initialTime * scrubFrameRate);
       video.currentTime = initialTime;
-      setVideoReady(true);
+      setReadyMedia(mediaKey);
+      mediaReadyRef.current?.();
     };
 
     prepareVideo();
@@ -707,13 +745,15 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
   }, [
     activeModel.slug,
     experience.videoSrc,
-    prefersReducedMotion,
+    mediaKey,
+    staticPresentation,
+    videoFailed,
     progress,
     scrubFrameRate,
   ]);
 
   useEffect(() => {
-    if (prefersReducedMotion || compact) return;
+    if (staticPresentation || videoFailed || compact || !experience.detailVideoSrc) return;
 
     const detailVideo = detailVideoRef.current;
     if (!detailVideo) return;
@@ -782,10 +822,10 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
         detailSettleTimerRef.current = null;
       }
     };
-  }, [activeModel.slug, compact, experience.detailVideoSrc, prefersReducedMotion, scrubFrameRate]);
+  }, [activeModel.slug, compact, experience.detailVideoSrc, staticPresentation, videoFailed, scrubFrameRate]);
 
   useEffect(() => {
-    if (prefersReducedMotion || !videoReady) return;
+    if (staticPresentation || videoFailed || !videoReady) return;
 
     const video = videoRef.current;
     if (!video) return;
@@ -875,9 +915,9 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
         scrubFrameRef.current = null;
       }
     };
-  }, [activeModel.slug, prefersReducedMotion, scrubFrameRate, videoReady]);
+  }, [activeModel.slug, staticPresentation, videoFailed, scrubFrameRate, videoReady]);
 
-  const selectModel = (slug: string) => {
+  const selectModel = (slug: string, filter: PlanFilter = planFilter) => {
     if (slug === activeSlug || !orderedModels.some(model => model.slug === slug)) return;
 
     const track = trackRef.current;
@@ -889,7 +929,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
     scrollYProgress.jump(0);
     progress.jump(0);
     rotationProgress.jump(0);
-    setVideoReady(false);
+    setReadyMedia("");
     setDetailVisible(false);
     detailRequestRef.current += 1;
     requestedFrameRef.current = -1;
@@ -897,6 +937,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
     setDetailsOpen(false);
     setLinkedVariantId(null);
     setActiveSlug(slug);
+    onSelectModel?.(slug, filter);
   };
 
   const selectPlan = (filter: PlanFilter) => {
@@ -904,14 +945,16 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
 
     setPlanFilter(filter);
     const nextModels = orderedModels.filter(
-      (model) => getPlanVariantIndex(model, filter) >= 0,
+      (model) => modelRecords.find(record => record.id === model.slug)?.fields.gridVisibility !== "hidden" && getPlanVariantIndex(model, filter) >= 0,
     );
     const activeStillAvailable = nextModels.some(
       (model) => model.slug === activeModel.slug,
     );
 
     if (!activeStillAvailable && nextModels[0]) {
-      selectModel(nextModels[0].slug);
+      selectModel(nextModels[0].slug, filter);
+    } else {
+      onSelectModel?.(activeModel.slug, filter);
     }
   };
 
@@ -944,9 +987,10 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
       <section
         ref={trackRef}
         className={`${styles.scrollTrack} ${
-          prefersReducedMotion ? styles.reducedTrack : ""
+          staticPresentation || videoFailed ? styles.reducedTrack : ""
         }`}
-        aria-label={`${presentationModel.name} scroll-controlled ${experience.orbitDegrees ?? 360} degree experience`}
+        data-media-mode={imageOnly ? "image" : "video"}
+        aria-label={imageOnly ? `${presentationModel.name} model experience` : `${presentationModel.name} scroll-controlled ${experience.orbitDegrees ?? 360} degree experience`}
       >
         <div className={styles.stage} data-type-section="signature.signature-controls">
           <div
@@ -965,66 +1009,68 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
 
           <motion.div
             className={styles.productStage}
-            initial={{ opacity: 0 }}
+            data-signature-media-target={activeModel.slug}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           >
             <motion.div
               key={`${activeModel.slug}:${experience.videoSrc}:${experience.detailVideoSrc}`}
               className={styles.productTransition}
-              initial={{ opacity: 0, x: 22 }}
+              initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 22 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             >
-                {prefersReducedMotion ? (
-                  <Image loader={pageImageLoader}
-                    src={experience.posterSrc}
-                    alt={activeRecord?.fields.posterAlt || get(`${activeModel.slug}.poster-alt`, `${presentationModel.name} modular home in the Signature collection`)}
-                    fill
-                    priority
-                    sizes="100vw"
-                    className={styles.productMedia}
-                  />
-                ) : (
-                  <video
-                    ref={attachActiveVideo}
-                    className={`${styles.productMedia} ${styles.motionMedia}`}
-                    muted
-                    playsInline
-                    disablePictureInPicture
-                    controls={false}
-                    preload="auto"
-                    poster={pageImageLoader({ src: experience.posterSrc, width: 1200 })}
-                    aria-label={get(`${activeModel.slug}.orbit-description`, `${presentationModel.name} rotating in response to page scroll`)}
-                  >
-                    <source src={experience.videoSrc} type="video/mp4" />
-                  </video>
-                )}
-                {!prefersReducedMotion && !compact && (
-                  <video
-                    ref={detailVideoRef}
-                    className={`${styles.productMedia} ${styles.detailMedia}`}
-                    data-visible={detailVisible}
-                    muted
-                    playsInline
-                    disablePictureInPicture
-                    controls={false}
-                    preload="none"
-                    poster={pageImageLoader({ src: experience.posterSrc, width: 1200 })}
-                    aria-hidden="true"
-                  >
-                    <source src={experience.detailVideoSrc} type="video/mp4" />
-                  </video>
-                )}
+                {experience.posterSrc && !posterFailed ? <Image loader={pageImageLoader}
+                  src={experience.posterSrc}
+                  alt={activeRecord?.fields.posterAlt || get(`${activeModel.slug}.poster-alt`, `${presentationModel.name} modular home in the Signature collection`)}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className={`${styles.productMedia} ${styles.posterMedia}`}
+                  data-signature-poster
+                  onLoad={() => mediaReadyRef.current?.()}
+                  onError={() => { setFailedPoster(mediaKey); mediaReadyRef.current?.(); }}
+                /> : <div className={styles.mediaUnavailable} role="status"><p>{presentationModel.name}</p><span>Image unavailable</span></div>}
+                {!staticPresentation && !videoFailed && <video
+                  ref={attachActiveVideo}
+                  className={`${styles.productMedia} ${styles.motionMedia}`}
+                  data-ready={videoReady}
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  controls={false}
+                  preload="auto"
+                  onError={() => { setFailedMedia(mediaKey); setTimedOutMedia(mediaKey); mediaReadyRef.current?.(); }}
+                  aria-label={get(`${activeModel.slug}.orbit-description`, `${presentationModel.name} rotating in response to page scroll`)}
+                >
+                  <source src={experience.videoSrc} type="video/mp4" />
+                </video>}
+                {!staticPresentation && !videoFailed && !compact && experience.detailVideoSrc && <video
+                  ref={detailVideoRef}
+                  className={`${styles.productMedia} ${styles.detailMedia}`}
+                  data-visible={detailVisible && videoReady}
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  controls={false}
+                  preload="none"
+                  onError={() => setDetailVisible(false)}
+                  aria-hidden="true"
+                >
+                  <source src={experience.detailVideoSrc} type="video/mp4" />
+                </video>}
             </motion.div>
           </motion.div>
 
           <div className={styles.sceneShade} />
 
           <AnimatePresence>
-            {!videoReady && !prefersReducedMotion && (
+            {!videoReady && !staticPresentation && !videoFailed && videoWaiting && (
               <motion.div
                 className={styles.loader}
+                role="status"
+                aria-live="polite"
                 initial={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.35 }}
@@ -1037,7 +1083,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
 
           <motion.div
             className={styles.intro} data-type-section={`signature.${activeModel.slug}-media`}
-            style={{ opacity: introOpacity, y: introY }}
+            style={staticPresentation || videoFailed ? undefined : { opacity: introOpacity, y: introY }}
           >
             <p data-type-field={"models.signature.eyebrow"}>{get("eyebrow", "Signature collection")}</p>
             <h1 data-type-section={`signature.${activeModel.slug}-media`}>{presentationModel.name}</h1>
@@ -1051,7 +1097,11 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
             <p className={styles.investmentNote}>{get("investment-note", "Final investment depends on site, specification and finish.")}</p>
           </motion.div>
 
-          {compactControls && <div className={styles.phonePickers}
+          {onReturnToCollection && <a className={styles.collectionReturn} href="/models/signature" aria-label="All models" onClick={event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault(); onReturnToCollection();
+          }}><ArrowLeft size={17} aria-hidden="true" /><span>All models</span></a>}
+          {compactControls && <div className={`${styles.phonePickers} ${onReturnToCollection ? styles.pickersWithReturn : ""}`}
             onFocusCapture={event => { focusedPhonePicker.current = event.currentTarget.firstElementChild?.contains(event.target as Node) ? "plan" : "model"; }}
             onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) focusedPhonePicker.current = null; }}>
             <PillChoices label="Floor plan" value={planFilter}
@@ -1087,7 +1137,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
             })}
           </div>
 
-          {!prefersReducedMotion && (
+          {!staticPresentation && !videoFailed && experience.features.length >= 3 && (
             <>
               <FeatureCard
                 typographyScope={`signature.${activeModel.slug}-story`}
@@ -1119,10 +1169,10 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
             </>
           )}
 
-          <motion.div className={styles.scrollCue} style={{ opacity: cueOpacity }}>
+          {!staticPresentation && !videoFailed && <motion.div className={styles.scrollCue} style={{ opacity: cueOpacity }}>
             <span aria-hidden="true">↓</span>
             <p data-type-field={"models.signature.scroll-cue"}>{get("scroll-cue", "Scroll to rotate")}</p>
-          </motion.div>
+          </motion.div>}
 
           {/* Owner feedback (13 November 2026): Explore details sits beside Configure yours
               as one action row, detached from the model chips. */}
@@ -1184,7 +1234,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
 
         </div>
       </section>
-      {prefersReducedMotion && <section className={styles.staticFeatures} aria-label={`${activeModel.name} Signature details`}>
+      {staticPresentation && experience.features.length > 0 && <section className={styles.staticFeatures} aria-label={`${activeModel.name} Signature details`}>
         {experience.features.map(feature => <article key={feature.title}><p>{get("feature-eyebrow", "Signature detail")}</p><h2>{feature.title}</h2><p>{feature.copy}</p></article>)}
       </section>}
 
@@ -1197,6 +1247,7 @@ export default function ForzaExperience({ models, initialModelSlug = "forza", in
             gallery={experience.gallery}
             origin={detailsOrigin}
             onClose={() => setDetailsOpen(false)}
+            imageOnly={imageOnly}
             returnFocusRef={detailsTriggerRef}
           />
         )}
@@ -1274,6 +1325,7 @@ function DetailsLayer({
   origin,
   onClose,
   returnFocusRef,
+  imageOnly = false,
 }: {
   model: OknoModel;
   canConfigure: boolean;
@@ -1282,6 +1334,7 @@ function DetailsLayer({
   origin: DetailsOrigin;
   onClose: () => void;
   returnFocusRef: React.RefObject<HTMLButtonElement | null>;
+  imageOnly?: boolean;
 }) {
   const content = useSiteContentMap();
   const get = (id: string, fallback: string) => content[`models.signature.${id}`] ?? fallback;
@@ -1308,7 +1361,7 @@ function DetailsLayer({
         `${variant.areaSqFt.toLocaleString("en-IN")} sq ft`,
     },
     { label: get("detail.starting-price", "Indicative price"), value: indicativePrice(variant.price.display), emphasis: true },
-    { label: get("detail.delivery", "Delivery"), value: get("detail.delivery-value", "90 days") },
+    { label: get("detail.delivery", "Delivery"), value: imageOnly ? "On request" : get("detail.delivery-value", "90 days") },
     { label: get("detail.spaces", "Spaces"), value: variant.spaces.join(" · ") },
   ];
 

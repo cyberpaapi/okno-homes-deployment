@@ -46,6 +46,92 @@ if (!forza || !kray || !tengo || !trib || !octapod) {
 const signatureModels = [forza, kray, gazePrototype, tengo, trib, octapod];
 
 describe("ForzaExperience", () => {
+  it("selects a visible matching model when a floor-plan filter excludes the active house", () => {
+    cms.collections["signature.models"] = [
+      { id: "studio", fields: { name: "Studio house", mediaMode: "image", poster: "/studio.webp" } },
+      { id: "hidden", fields: { name: "Hidden house", mediaMode: "image", gridVisibility: "hidden", poster: "/hidden.webp" } },
+      { id: "visible", fields: { name: "Visible house", mediaMode: "image", poster: "/visible.webp" } },
+    ];
+    cms.collections["signature.plans"] = [
+      { id: "studio-plan", fields: { modelId: "studio", name: "Studio", area: "Area on request", price: "Price on request", spaces: "On request" } },
+      { id: "hidden-plan", fields: { modelId: "hidden", name: "2 BHK", area: "Area on request", price: "Price on request", spaces: "On request" } },
+      { id: "visible-plan", fields: { modelId: "visible", name: "2 BHK", area: "Area on request", price: "Price on request", spaces: "On request" } },
+    ];
+    const onSelectModel = vi.fn();
+    render(<ForzaExperience models={signatureModels} initialModelSlug="studio" onSelectModel={onSelectModel} />);
+    fireEvent.click(screen.getByRole("button", { name: "Two-bedroom" }));
+    expect(screen.getByRole("heading", { name: "Visible house" })).toBeInTheDocument();
+    expect(onSelectModel).toHaveBeenLastCalledWith("visible", "2-bhk");
+    expect(screen.queryByRole("button", { name: "Hidden house" })).not.toBeInTheDocument();
+  });
+  it("opens an image-only model with its own hero and Explore without films or borrowed story", async () => {
+    cms.collections["signature.models"] = [{ id: "retreat", fields: { name: "Retreat", mediaMode: "image", poster: "/qa/retreat.webp", posterAlt: "Retreat front exterior", gallery: "[]" } }];
+    cms.collections["signature.plans"] = [{ id: "retreat-plan-1", fields: { modelId: "retreat", name: "Studio", area: "Area on request", price: "Price on request", spaces: "Spaces on request" } }];
+    const ready = vi.fn();
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="retreat" onMediaReady={ready} />);
+    expect(view.container.querySelector("video")).toBeNull();
+    expect(screen.queryByText("Scroll to rotate")).not.toBeInTheDocument();
+    expect(screen.queryByText("Aperture")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Loading Retreat/)).not.toBeInTheDocument();
+    fireEvent.load(screen.getByAltText("Retreat front exterior"));
+    await waitFor(() => expect(ready).toHaveBeenCalled());
+    expect(screen.queryByRole("link", { name: /Configure/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Explore details" }));
+    const dialog = screen.getByRole("dialog", { name: "Retreat" });
+    expect(within(dialog).getByAltText("Retreat exterior").getAttribute("src")).toContain("retreat.webp");
+    expect(within(dialog).getByText("On request")).toBeInTheDocument();
+    expect(within(dialog).queryByText("90 days")).not.toBeInTheDocument();
+  });
+
+  it("keeps both Configure entries hidden when a supplied model is intentionally disabled", () => {
+    cms.collections["signature.models"] = signatureModelDefaults.map(model => model.id === "forza" ? { ...model, fields: { ...model.fields, configureVisibility: "hidden" } } : model);
+    render(<ForzaExperience models={signatureModels} initialDetailsOpen />);
+    expect(screen.queryByRole("link", { name: /Configure/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps the own poster and Explore usable when a film fails", async () => {
+    const ready = vi.fn();
+    const view = render(<ForzaExperience models={signatureModels} onMediaReady={ready} />);
+    const poster = view.container.querySelector("[data-signature-poster]")!;
+    const video = view.container.querySelector("video")!;
+    expect(poster).toBeInTheDocument();
+    fireEvent.error(video);
+    expect(view.container.querySelector("video")).toBeNull();
+    expect(poster).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Loading Forza")).not.toBeInTheDocument());
+    expect(ready).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Explore details" }));
+    expect(screen.getByRole("dialog", { name: "Forza" })).toBeInTheDocument();
+  });
+
+  it("makes a late GLB optional without substituting a film for an image-only model", () => {
+    cms.collections["signature.models"] = [{ id: "retreat", fields: { name: "Retreat", mediaMode: "image", poster: "/qa/retreat.webp", configuratorModel: "/api/site-media/retreat.glb" } }];
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="retreat" initialDetailsOpen />);
+    expect(view.container.querySelector("video")).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Configure — Retreat" })).toHaveLength(2);
+    expect(screen.getByRole("dialog", { name: "Retreat" })).toBeInTheDocument();
+  });
+
+  it("keeps edited names and explicit empty galleries authoritative over defaults", () => {
+    cms.values["models.signature.forza.display-name"] = "Old scalar name";
+    cms.collections["signature.models"] = signatureModelDefaults.map(model => model.id === "forza" ? { ...model, fields: { ...model.fields, name: "New Forza", poster: "/qa/new-forza.webp", gallery: "[]" } } : model);
+    cms.collections["signature.gallery.forza"] = [{ id: "old", fields: { label: "Old view", image: "/qa/old.webp", alt: "Old gallery" } }];
+    render(<ForzaExperience models={signatureModels} initialDetailsOpen />);
+    expect(screen.getByRole("heading", { name: "New Forza", level: 1 })).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Signature models" })).getByRole("button", { name: "New Forza" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "New Forza" });
+    expect(within(dialog).queryByAltText("Old gallery")).not.toBeInTheDocument();
+    expect(within(dialog).getByAltText("New Forza exterior").getAttribute("src")).toContain("new-forza.webp");
+  });
+
+  it("handles an explicit empty roster without reviving a default model", () => {
+    cms.collections["signature.models"] = [];
+    const view = render(<ForzaExperience models={signatureModels} />);
+    expect(screen.getByText("The collection is being updated.")).toBeInTheDocument();
+    expect(view.container.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Forza" })).not.toBeInTheDocument();
+  });
+
   it('loads one rotation decoder on phones without the hidden refinement video', () => {
     const previous = window.matchMedia;
     window.matchMedia = vi.fn(query => ({ matches: query === '(max-width: 700px)', addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
@@ -90,7 +176,7 @@ describe("ForzaExperience", () => {
       );
       fireEvent.click(models);
       options = screen.getByRole("listbox", { name: "Models" });
-      expect(within(options).getAllByRole("option")).toHaveLength(1);
+      expect(within(options).getAllByRole("option").map(option => option.textContent)).toEqual(["Tengo", "Tish"]);
       fireEvent.keyDown(document.activeElement!, { key: "Escape" });
       expect(models).toHaveFocus();
       expect(models).toHaveAttribute("aria-expanded", "false");
@@ -456,7 +542,7 @@ describe("ForzaExperience", () => {
       expect(screen.getByRole("heading", { name: "Tengo" })).toBeInTheDocument();
     });
     await waitFor(() => {
-      expect(within(modelSelector).getAllByRole("button")).toHaveLength(1);
+      expect(within(modelSelector).getAllByRole("button").map(button => button.textContent)).toEqual(["Tengo", "Tish", "Orgo", "X2"]);
     });
     expect(screen.getByText("1,426 sq ft")).toBeInTheDocument();
 

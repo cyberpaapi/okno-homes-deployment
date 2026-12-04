@@ -1,0 +1,50 @@
+.page { min-height: 100svh; overflow: clip; background: #020403; color: #f4f1e9; font-family: "Manrope OKNO", Arial, sans-serif; color-scheme: dark; scrollbar-color: #45634e #020403; }
+.page ::selection { background: #c8d7b9; color: #071008; }
+.collection { width: min(100%, 1620px); margin-inline: auto; padding: 156px clamp(20px, 4vw, 72px) 76px; }
+.heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.heading h1 { margin: 0; max-width: 12ch; color: #f4f1e9; font: 400 clamp(36px, 4.2vw, 68px)/1.12 var(--okno-font-heading, "Kento OKNO", sans-serif); letter-spacing: 0; }
+.heading p { margin: 0 0 6px; max-width: 32ch; color: #c6d0c3; font-size: 14px; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 3.8vw, 62px) clamp(16px, 2.4vw, 40px); list-style: none; margin: 0; padding: 0; }
+.item { min-width: 0; }
+.model { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: #c5d6b929; }
+.model:focus-visible { outline: 2px solid #d4b97e; outline-offset: 6px; }
+.imageFrame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #020403; }
+.image { object-fit: contain; transition: transform .5s cubic-bezier(.23, 1, .32, 1); }
+.caption { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 3px 4px; font: 400 clamp(19px, 1.9vw, 28px)/1.3 var(--okno-font-heading, "Kento OKNO", sans-serif); letter-spacing: 0; }
+.caption svg { flex: none; color: #c5d4bc; transition: transform .3s cubic-bezier(.23, 1, .32, 1), color .2s; }
+.model:focus-visible .image { transform: scale(1.035); }
+.model:focus-visible .caption { color: #d4b97e; }
+@media (hover: hover) {
+  .model:hover .image { transform: scale(1.035); }
+  .model:hover .caption { color: #d4b97e; }
+  .model:hover .caption svg { transform: translate(3px, -3px); color: #d4b97e; }
+}
+.missingImage { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #dbe3d5; font-size: 23px; }
+.missingImage > span { font-size: 12px; color: #bdcbb6; }
+.notice { margin: 24px 0; color: #c6d0c3; line-height: 1.6; }
+.enquire { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 58px; color: #d8e0d2; font-size: 14px; line-height: 1.4; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.enquire:focus-visible { outline: 2px solid #d4b97e; outline-offset: 6px; }
+.flight { position: fixed; z-index: 120; inset: 0; pointer-events: none; }
+.flightBackdrop { position: absolute; inset: 0; background: #020403; }
+.flightImage { position: absolute; transform-origin: center; overflow: hidden; will-change: transform, clip-path; }
+.flightPhoto { object-fit: contain; }
+@media (max-width: 1000px) {
+  .collection { padding-top: 130px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+@media (max-width: 700px) {
+  .collection { padding: 112px 16px 48px; }
+  .heading { margin-bottom: 20px; }
+  .heading h1 { max-width: none; font-size: clamp(28px, 7.7vw, 48px); }
+  .heading p { font-size: 13px; }
+  .grid { column-gap: 12px; row-gap: 28px; }
+  .imageFrame { aspect-ratio: 1.25; }
+  .caption { gap: 6px; padding-inline: 0; font-size: clamp(17px, 4.3vw, 24px); }
+  .caption svg { width: 16px; height: 16px; }
+  .enquire { margin-top: 38px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image, .caption svg { transition: none; }
+  .model:is(:hover, :focus-visible) .image, .model:hover .caption svg { transform: none; }
+}

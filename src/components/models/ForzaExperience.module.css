@@ -653,7 +653,8 @@
 
 .detailsLayer {
   position: fixed;
-  z-index: 100;
+  /* The shared header is portalled to body at110; Explore owns the full screen. */
+  z-index: 130;
   inset: 0;
   overflow-y: auto;
   background: transparent;
@@ -1855,3 +1856,34 @@
   .noteCard { min-height: 150px; }
   .variantViewport { flex: initial; }
 }
+
+/* Collection navigation and still-image models share the accepted stage. */
+.posterMedia { z-index: 0; }
+.motionMedia { z-index: 1; opacity: 0; transition: opacity .22s ease; }
+.motionMedia[data-ready="true"] { opacity: 1; }
+.detailMedia { z-index: 2; }
+.loader { pointer-events: none; }
+.mediaUnavailable { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; color: #cbd7c3; font: 14px/1.5 "Manrope OKNO", Arial, sans-serif; }
+.mediaUnavailable > p { margin: 0; font-size: 28px; }
+.collectionReturn { position: absolute; z-index: 17; top: 108px; left: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 13px; border: 1px solid rgb(244 241 233 / 24%); border-radius: 999px; background: #101510; color: #f4f1e9; font: 700 13px/1.2 "Manrope OKNO", Arial, sans-serif; text-decoration: none; }
+.collectionReturn:focus-visible { outline: 2px solid #d4b97e; outline-offset: 3px; }
+.collectionReturn:hover { color: #d4b97e; }
+.emptyCollection { min-height: 100svh; padding: 160px 24px 80px; background: #020403; color: #f4f1e9; font-family: "Manrope OKNO", Arial, sans-serif; }
+.emptyCollection a { color: #d4b97e; }
+.scrollTrack[data-media-mode="image"] .ambientGlow { animation: none; }
+.scrollTrack[data-media-mode="image"] .productStage { border-color: transparent; box-shadow: none; }
+@media (min-width: 1101px) {
+  .bottomDock .modelSelector { max-width: calc(100% - 130px); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #526247 transparent; }
+  .bottomDock .modelSelector button { flex: 0 0 auto; }
+}
+@media (max-width: 1100px) {
+  .collectionReturn { top: 84px; left: 24px; width: 44px; padding: 8px; }
+  .collectionReturn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .phonePickers.pickersWithReturn { padding-left: 52px; }
+}
+@media (max-width: 700px) {
+  .collectionReturn { left: 14px; }
+  .phonePickers.pickersWithReturn { padding-left: 48px; gap: 6px; }
+  .pickersWithReturn .pillTrigger { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .motionMedia { transition: none; } }
