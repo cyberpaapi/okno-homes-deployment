@@ -5,7 +5,8 @@
   "review_method": "Operator visually inspected contact sheets from exact local source bytes; verified room/view labels, own-model folder provenance and distinct source hashes. No new imagery generation.",
   "limits": [
     "Kioo has two source-supported views: official exterior and open-roof layout; no supplied Kioo Drive folder was present.",
-    "Render/view images do not imply a specific selected plan layout."
+    "Render/view images do not imply a specific selected plan layout.",
+    "Owner pool/proportion review: Kioo official open-roof layout conflicts with the original exterior water-feature arrangement. Layout excluded from visitor gallery; exact original exterior used for grid/hero pending company clarification. No all-angle geometry certification."
   ],
   "images": [
     {
@@ -294,7 +295,8 @@
       "height": 900,
       "bytes": 237350,
       "alt": "Original OKNO KIOO layout render",
-      "process": "Authentic supplied or official render; Sharp auto-orient, fit-inside1600x1400 without enlargement, WebP quality84; original aspect ratio preserved, no crop or generated content."
+      "process": "Authentic supplied or official render; Sharp auto-orient, fit-inside1600x1400 without enlargement, WebP quality84; original aspect ratio preserved, no crop or generated content.",
+      "visitorUse": "Excluded after owner geometry review: conflicting alternate official representation; retained only as reference evidence."
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-04",
+  "owner": "Latest owner requests X3 angled view; Orgo unchanged; Kioo original geometry",
+  "path": "public/models/collection/x3-angle.webp",
+  "sha256": "5e06bcbc41e3ad4f32ab406b01e4059a21770eb04b03b8e2b09b6dd1d1bf2a23",
+  "bytes": 1121420,
+  "sourceCandidateSha256": "1520eab78f7220fa9c91ce896f6e3a70f4e1ad03d0647cc9ada236f177c76969",
+  "delivery": "Lossless WebP, no resize or crop; decoded pixels equal approved PNG",
+  "review": "Independent source-visible corner review96/100, zeroMajor; exact45 and hidden dimensions not metrically certified",
+  "originalReferences": [
+    "https://drive.google.com/file/d/1akJAkJKAQLbukFy2ap0jw0JXJstAbYRF/view",
+    "https://drive.google.com/file/d/1LwOesaOx5YQikL1ZqtM4qlBjnIQllBpl/view"
+  ]
+}
