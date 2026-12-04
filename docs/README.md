@@ -4,6 +4,10 @@ The final website source is `/home/CodeAcc2007/Work Drive/Work Projects/OKNO Hom
 
 Owner authorizes the borderless house grid, existing-film/static model experiences, editable grid/hero content and optional later GLB Configure integration. Preserve the existing configurator engine, model binaries, materials and prices; no new videos. Use the existing CodeAcc2007 Render Free review target under its prior release authority, never Aryan's deployment. No auth/storage/billing or live CMS mutation. Local ports remain3134/3140. Independent interaction and image-source rubric reviews are required; no broad issue hunt.
 
+# Final page refinements — 4 December 2026
+
+Current owner batch OKNO-097 adds per-page Journal paper choices, mixed-ratio project stacking, the authentic K seal, phone Lakewood framing and [the generated Kioo studio image with supplied built views](kioo-studio-media.md). Green Silk stays the default on Silk pages. [Implementation and verification boundaries](final-page-refinements.md).
+
 # Final Showcase documentation map
 
 Current owner-reported responsive finishing: [24 November scope, causal corrections, retained source provenance and verification boundaries](responsive-finishing-2026-11-24.md). Work is in the supplied Work Drive release checkout; 3D configurator is frozen and any later deployment must use a separate owner-owned Vercel project.

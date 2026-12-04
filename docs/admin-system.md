@@ -1,5 +1,17 @@
 # Admin system — active implementation record
 
+## Per-page Journal paper backgrounds and phone portal — 4 December 2026
+
+The owner requested the Journal's paper texture as an alternative to green Silk on each page. **Page background → Background surface** now uses the existing draft/preview/save/publish controls for Home (shared across its two openings), Projects and its galleries, Models, Signature collection, Bespoke, Process, Sustainability, About, Testimonials and Enquiry. Existing green Silk pages retain green as the default. Pages with an authored image/film or different original background retain that original default; their paper choice changes content surfaces without recolouring photographs, films or the individual model's black presentation stage. Configurator routes are excluded from the theme provider and their engine, assets and prices are unchanged.
+
+The alternative uses the exact base colour `#f1e9dd` and fibre recipe already in `src/components/journal/Journal.module.css`, through `PageBackground/JournalPaperBackground` and scoped CSS. Paper is static, so it does not run the Silk WebGL canvas. Text, focus indicators, header and footer receive dark-green treatments over paper. The server supplies published theme values to the shared frame; private drafts continue to enter only through the trusted preview transport. A temporary content-read failure leaves the authored default usable. No saved content or production storage is migrated by this code.
+
+Hospitality's existing `hospitality.background` values remain `forest` and `pearl`, preserving existing saved/publication validation. The `pearl` option is now labelled **Journal paper texture** and renders paper instead of the former pearl Silk media. New page choices use `forest` and `paper`. No GetLayers asset is claimed for Journal paper. The retired Enquiry reassurance sentence and its editor field are removed.
+
+The OKNO wordmark zoom is the **Bespoke → Architecture transition** section. Its new **Phone portal photograph** (`models.bespoke.portal.mobile-image`) uses the existing authentic `lakewood-08.webp` overview showing the complete villa and reflection. Phones display that source in full rather than cropping a landscape image to a tall viewport. Desktop retains the original `lakewood-02.webp` portal and animation. The phone field is editable through the same media workflow.
+
+Implementation checks and browser/admin fixture evidence are kept outside Git in `../model-collection-workspace/final-page-refinements/`. These are local controls and implementation checks; hosted durable saving and authentication remain the separate deferred integration. No live CMS content, credentials, storage or billing changed.
+
 ## Signature collection grid and optional 3D configuration — 4 December 2026
 
 **Models → Signature models → Signature model library** now holds each model’s collection image, image description, grid visibility and order alongside its opening media, story, Explore gallery and plans. Move up and Move down change the shared roster order. **Show in collection grid** hides a model without deleting its content or media. A separate **Grid selection image** can be uploaded or cleared to reuse the opening poster; changing it leaves the hero image intact.
