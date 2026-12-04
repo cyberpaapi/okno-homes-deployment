@@ -14,6 +14,7 @@ import { SubtleLink } from "@/components/ui/SubtleAction";
 import OknoLogo from "@/components/Brand/OknoLogo";
 import { useSiteContentMap } from "@/lib/useSiteContent";
 import styles from "./Header.module.css";
+import { usePageBackground } from "@/components/PageBackground/PageBackground";
 
 type Item = { href: string; label: string };
 
@@ -206,7 +207,9 @@ export default function Header({ tone, variant, enquiryHref = "/enquiry", enquir
   // The shared header also serves the frozen customer configurator.
   const publicSite = !/^\/models\/signature\/[^/]+\/configure(?:\/|$)/.test(pathname ?? "");
   const activePath = currentHref ?? pathname ?? "/";
-  const resolvedTone = tone ?? (variant === "glass" ? "light" : "dark");
+  const pageBackground = usePageBackground();
+  const paperHeader = pageBackground === "paper" && /^(?:\/projects|\/process|\/about|\/testimonials|\/hospitality|\/models$)(?:\/|$)/.test(pathname ?? "");
+  const resolvedTone = paperHeader ? "light" : tone ?? (variant === "glass" ? "light" : "dark");
   // Testimonials is a public page; keep the existing customer configurator's
   // navigation contract unchanged.
   const navigationItems = publicSite
