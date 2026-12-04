@@ -62,7 +62,7 @@ function SignaturePreview() {
           <h2 id="signature-preview-title" data-type-field={"home.signature.heading-1"}><TextBlock lines={[value('home.signature.heading-1', 'Meet Forza.'), compact ? value('home.signature.mobile-heading-2', 'Every angle, considered.') : value('home.signature.heading-2', 'Every angle, considered.')]} /></h2>
         </div>
         <div className={styles.signatureClosing}>
-          <p data-type-field={"home.signature.copy"}>{value('home.signature.copy', 'Six homes, each resolved to the last detail.')}</p>
+          <p data-type-field={"home.signature.copy"}>{value('home.signature.copy', 'Distinct homes, each resolved to the last detail.')}</p>
           <SubtleLink href={localDestination(value('home.signature.action-href', '/models/signature'), '/models/signature')} data-cursor-media-action data-type-field={"home.signature.action"}>{value('home.signature.action', 'View the collection')}</SubtleLink>
         </div>
       </div>
