@@ -80,3 +80,7 @@
     margin: 28px auto 0;
   }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .ending { --route-accent:#365843; --route-accent-soft:#36584322; background-color:var(--page-paper); background-image:var(--page-paper-fibre); color:var(--page-ink); }
