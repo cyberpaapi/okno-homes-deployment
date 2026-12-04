@@ -11,6 +11,7 @@ import { createContactPass } from "./contactPass";
 import { setWindowReflections } from "./houseDaylight";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { projectGeometryInModelSpace } from "./materialProjection.mjs";
+import { createSignatureBackdrop } from "./signatureBackdrop";
 const W = 5.2, D = 6.4, F = .46, E = 3.06, R = 4.61, A = Math.atan2(R - E, W / 2), S = Math.hypot(W / 2, R - E);
 const box = (p, s, v, m, r = [0, 0, 0], name = "Part") => { const o = new THREE.Mesh(new THREE.BoxGeometry(...s), m); o.position.set(...v); o.rotation.set(...r); o.castShadow = o.receiveShadow = true; o.name = name; p.add(o); return o; };
 export function createScene(mount, onReady, onSelection, onHistory = () => { }, customerModel = false, onLoading = () => {}) {
@@ -42,6 +43,8 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
     const contactPass = customerModel ? createContactPass(renderer,scene,camera) : null;
     const drawScene = () => { if (contactPass) return contactPass.draw(); renderer.render(scene,camera);return renderer.info.render; };
     const layoutRoot = mount.closest('[data-configurator]');
+    const signatureBackdrop = layoutRoot ? createSignatureBackdrop() : null;
+    if (signatureBackdrop) scene.add(signatureBackdrop.mesh);
     const cameraOffset = () => {
         camera.clearViewOffset();
         if (!layoutRoot) return;
@@ -153,6 +156,11 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
         ? new THREE.MeshBasicMaterial({ color: "#000000", toneMapped: false })
         : new THREE.MeshStandardMaterial({ color: "#030303", roughness: .92, metalness: 0 });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000), groundMaterial);
+    if (signatureBackdrop) {
+        signatureBackdrop.configureFloor(groundMaterial);
+        // Draw the fading floor before the existing glass/contact-halo pass.
+        ground.renderOrder = -100_000;
+    }
     ground.name = "Black studio floor";
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = !layoutRoot;
@@ -176,9 +184,10 @@ export function createScene(mount, onReady, onSelection, onHistory = () => { }, 
         }
     }
     const fitGroundGlow = model => {
-        if (!groundGlow) return;
         const bounds = houseBounds(model);
         if (bounds.isEmpty()) return;
+        signatureBackdrop?.fitFloor(bounds);
+        if (!groundGlow) return;
         const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
         groundGlow.position.set(center.x, .003, center.z);
         // Fade over one metre around the footprint, including rectangular corners.
