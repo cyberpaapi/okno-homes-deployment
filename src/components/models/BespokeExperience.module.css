@@ -328,3 +328,12 @@
   .panelCaption strong { margin-top: 0; font-size: var(--okno-spec); line-height: 1.5; }
   .panelCaption button { justify-self: start; min-width: 190px; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page, :global([data-page-background="paper"]) .manifesto, :global([data-page-background="paper"]) .closing, :global([data-page-background="paper"]) .gallery { --paper:#f1e9dd; background-color:var(--page-paper); background-image:var(--page-paper-fibre); }
+
+@media(max-width:700px) {
+  .portalScene { background:#102219; }
+  .portalScene .image { object-fit:contain; object-position:center; }
+}

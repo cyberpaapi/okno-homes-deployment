@@ -31,6 +31,7 @@ import { createPortal } from "react-dom";
 import type { ContentItem } from "@/lib/contentCollections";
 import { pageImageLoader } from "@/lib/pageImageLoader";
 import ModelsHeader from "./ModelsHeader";
+import { usePageBackground } from "@/components/PageBackground/PageBackground";
 import styles from "./SignatureGrid.module.css";
 
 type Rect = { left: number; top: number; width: number; height: number };
@@ -95,8 +96,9 @@ function ModelTile({ model, index, onSelect }: { model: ContentItem; index: numb
 export default function SignatureGrid({ models, title = "Signature models", description = "Find the home for your land.", unavailable = false, onSelect }: {
   models: ContentItem[]; title?: string; description?: string; unavailable?: boolean; onSelect?: (flight: ModelFlight) => void;
 }) {
+  const background = usePageBackground();
   return <main className={styles.page} data-signature-grid>
-    <ModelsHeader tone="dark" currentHref="/models" />
+    <ModelsHeader tone={background === "paper" ? "light" : "dark"} currentHref="/models" />
     <section className={styles.collection} aria-labelledby="signature-collection-title">
       <div className={styles.heading}><h1 id="signature-collection-title" tabIndex={-1}>{title}</h1><p>{description}</p></div>
       {unavailable && <p className={styles.notice} role="status">That model is no longer in the collection. Choose a home below.</p>}

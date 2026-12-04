@@ -114,3 +114,11 @@
 @media (min-width: 701px) and (max-height: 700px) {
   .page { height: auto; min-height: 100svh; overflow: clip; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page { background-color:var(--page-paper); background-image:var(--page-paper-fibre); }
+
+:global([data-page-background="paper"]) .page .introduction { color:var(--page-ink); }
+:global([data-page-background="paper"]) .introduction h1 span,
+:global([data-page-background="paper"]) .introCopy { color:var(--page-muted); }

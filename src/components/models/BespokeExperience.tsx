@@ -209,7 +209,8 @@ function LayeredHeading({ id, lines }: { id: string; lines: string[] }) {
 function GlyphPortal() {
   const content = useSiteContentMap();
   const portalImage = content["models.bespoke.portal.image"] ?? "/assets/projects/real-v1/lakewood-02.webp";
-  const portalAlt = content["models.bespoke.portal.image-alt"] ?? "";
+  const portalAlt = content["models.bespoke.portal.image-alt"] ?? "Lakewood Villa and its pool";
+  const mobilePortalImage = content["models.bespoke.portal.mobile-image"] ?? "/assets/projects/real-v1/lakewood-08.webp";
   const brandMask = content["brand.logo.light"] || "/assets/projects/brand/okno-white.svg";
   const ref = useRef<HTMLElement>(null);
   const maskId = `glyph-${useId().replace(/:/g, "")}`;
@@ -221,7 +222,7 @@ function GlyphPortal() {
   const maskRotate = useTransform(scrollYProgress, [0, .78], reduced ? [0, 0] : [0, -7]);
   const maskOpacity = useTransform(scrollYProgress, [.58, .86], [1, 0]);
   return <section id="okno-portal" ref={ref} className={styles.portal} aria-label="OKNO bespoke architecture transition"><div className={styles.portalSticky}>
-    <div className={styles.portalScene}><Image loader={pageImageLoader} src={portalImage} alt={portalAlt} fill sizes="100vw" className={styles.image} /></div>
+    <div className={styles.portalScene} data-bespoke-portal-scene><picture><source media="(max-width: 700px)" srcSet={mobilePortalImage} /><Image loader={pageImageLoader} src={portalImage} alt={portalAlt} fill sizes="100vw" className={styles.image} /></picture></div>
     <motion.svg className={styles.portalMask} style={{ scale: reduced ? 1 : maskScale, rotate: compact || reduced ? 0 : maskRotate, opacity: reduced ? 1 : maskOpacity }} viewBox={compact ? "0 0 600 1300" : "0 0 1600 900"} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id={inkId}><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" /></filter><mask id={maskId}><rect width="1600" height={compact ? 1300 : 900} fill="white" />{<image href={brandMask} x={compact ? 75 : 300} y={compact ? 485 : 320} width={compact ? 450 : 1000} height="330" preserveAspectRatio="xMidYMid meet" filter={`url(#${inkId})`} />}</mask></defs><rect width="1600" height={compact ? 1300 : 900} fill="#f4f1e9" mask={`url(#${maskId})`} /></motion.svg>
   </div></section>;
 }

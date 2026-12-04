@@ -59,3 +59,13 @@
   .image, .actionCircle, .actionIcon, .actionText { transition: none; }
   .model:is(:hover, :focus-visible) .image, .model:is(:hover, :focus-visible) .actionIcon { transform: none; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page { background-color:var(--page-paper); background-image:var(--page-paper-fibre); color:var(--page-ink); color-scheme:light; }
+:global([data-page-background="paper"]) .heading h1 { color:var(--page-ink); }
+:global([data-page-background="paper"]) .heading p, :global([data-page-background="paper"]) .notice { color:var(--page-muted); }
+:global([data-page-background="paper"]) .tileAction { color:var(--page-ink); }
+
+:global([data-page-background="paper"]) .enquire { color:var(--page-ink); }
+:global([data-page-background="paper"]) .model:is(:hover,:focus-visible) .caption { color:#715523; }
