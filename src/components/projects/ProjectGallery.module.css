@@ -39,3 +39,12 @@
 @media (max-width: 700px) {
   .filmStage video { filter: opacity(1); }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page { background:var(--page-paper); color:var(--page-ink); }
+:global([data-page-background="paper"]) .silkSurface { background:var(--page-paper); }
+:global([data-page-background="paper"]) .return { color:var(--page-muted)!important; }
+
+:global([data-page-background="paper"]) .projectMeta,
+:global([data-page-background="paper"]) .unavailable p { color:var(--page-muted); }

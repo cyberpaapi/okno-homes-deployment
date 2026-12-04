@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { atlasProjects } from '@/data/projectAtlas';
+import { atlasProjects, type AtlasProject } from '@/data/projectAtlas';
+import { projectFromCollectionItem } from '@/data/projectCollections';
 import ProjectGallery from './ProjectGallery';
 
 const content = vi.hoisted(() => ({ values: {} as Record<string, string> }));
@@ -113,4 +114,46 @@ describe('focused project gallery', () => {
     expect(films).toHaveFocus();
     expect(films).toHaveAttribute('aria-pressed', 'true');
   });
+});
+
+function photographs(project: AtlasProject) {
+  return screen.getByRole('region', { name: `${project.title} Photographs` });
+}
+
+describe('project photograph stacking', () => {
+  it.each(['kray-sangareddy', 'octapod-layana'])('preserves every %s photograph in independent natural-ratio columns', id => {
+    const project = atlasProjects.find(item => item.id === id)!;
+    render(<ProjectGallery project={project} />);
+    const region = photographs(project);
+    // The fixed-row variant is the cause of the empty space beside portraits.
+    expect(region.querySelector('[data-even]')).toHaveAttribute('data-even', 'false');
+    const tiles = within(region).getAllByRole('button');
+    expect(tiles).toHaveLength(project.gallery.length);
+    project.gallery.forEach((image, index) => {
+      const photo = within(tiles[index]).getByRole('img', { name: image.alt });
+      expect(photo).toHaveAttribute('width', String(image.width));
+      expect(photo).toHaveAttribute('height', String(image.height));
+      expect(tiles[index]).toHaveAttribute('data-portrait', String(image.height! > image.width!));
+    });
+  });
+
+  it('handles a new admin project with mixed dimensions and an image whose dimensions arrive on load', async () => {
+    const sources = [atlasProjects[0].gallery[0], atlasProjects.find(item => item.id === 'kray-sangareddy')!.gallery[5]];
+    const project = projectFromCollectionItem({ id: 'test-project', fields: {
+      title: 'Test Project', slug: 'test-project', coverSrc: sources[0].src, coverAlt: sources[0].alt,
+      gallery: JSON.stringify([...sources, { src: '/api/site-media/test-upload.webp', alt: 'New portrait upload' }]),
+      films: '[]',
+    } })!;
+    render(<ProjectGallery project={project} />);
+    const region = photographs(project);
+    expect(within(region).getAllByRole('button')).toHaveLength(3);
+    expect(region.querySelector('[data-even]')).toHaveAttribute('data-even', 'false');
+    const upload = within(region).getByRole('img', { name: 'New portrait upload' });
+    Object.defineProperties(upload, { naturalWidth: { value: 900 }, naturalHeight: { value: 1600 } });
+    fireEvent.load(upload);
+    await waitFor(() => expect(upload.closest('button')).toHaveAttribute('data-portrait', 'true'));
+    expect(upload.closest('button')).toHaveStyle({ '--photo-aspect': String(900 / 1600) });
+    expect(screen.queryByRole('group', { name: 'Gallery media' })).not.toBeInTheDocument();
+  });
+
 });

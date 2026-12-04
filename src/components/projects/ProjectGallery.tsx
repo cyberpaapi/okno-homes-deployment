@@ -39,7 +39,7 @@ function ProjectGalleryContent({ project, returnLabel, returnHref, photosLabel, 
   const activeMode = mode === 'films' && project.films.length ? 'films' : 'photos';
   const film = project.films[activeFilmIndex];
   const landscapeFilm = !!film && film.width > film.height;
-  return <div className={styles.page} data-route="projects">
+  return <div className={styles.page} data-route="projects" data-page-surface="projects">
     <ProjectsSmoothScroll />
     <div className={styles.silkSurface} aria-hidden="true"><SilkBackground paused={activeMode === 'films'} /></div>
     <ProjectsHeader projectId={project.id} />
@@ -51,7 +51,9 @@ function ProjectGalleryContent({ project, returnLabel, returnHref, photosLabel, 
         {(project.category || (project.location && project.location !== 'Project collection')) && <p className={styles.projectMeta}>{[project.category, project.location === 'Project collection' ? '' : project.location].filter(Boolean).join(' · ')}</p>}
         {project.films.length > 0 && <AnimatedTabs compactOnMobile value={activeMode} onChange={id => setMode(id as 'photos' | 'films')} tabs={[{ id: 'photos', label: photosLabel, icon: <ImageIcon size={18} strokeWidth={1.5} /> }, { id: 'films', label: filmsLabel, icon: <Film size={18} strokeWidth={1.5} /> }]} />}
       </motion.div>
-      {activeMode === 'photos' ? <section aria-label={`${project.title} ${photosLabel}`}><MasonryLightbox images={images} title={project.title} even /></section> : film && <section className={styles.cinema} aria-label={`${project.title} ${filmsLabel}`}>
+      {/* Source-ratio columns stack independently: a portrait must not leave a
+          landscape neighbour waiting for the next shared grid row. */}
+      {activeMode === 'photos' ? <section aria-label={`${project.title} ${photosLabel}`}><MasonryLightbox images={images} title={project.title} /></section> : film && <section className={styles.cinema} aria-label={`${project.title} ${filmsLabel}`}>
         <motion.div key={film.src} className={styles.filmStage} initial={reduced ? false : { opacity: 0, scale: .98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : .5, ease: [.22, 1, .36, 1] }}>
           <video src={film.src} poster={film.poster} controls playsInline autoPlay={landscapeFilm} muted={landscapeFilm} preload={landscapeFilm ? "metadata" : "none"} aria-label={film.title} />
         </motion.div>

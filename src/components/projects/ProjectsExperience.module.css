@@ -54,3 +54,10 @@
   .intro .subtitle { max-width: 32ch; margin-top: 12px; font-size: min(var(--type-size-caption, var(--okno-label)), 12px); line-height: 1.45; }
   .discover.discover { min-height: 44px; margin-top: 14px; padding: 10px 18px; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page { background:var(--page-paper); color:var(--page-ink); }
+:global([data-page-background="paper"]) .silk { background:var(--page-paper); }
+:global([data-page-background="paper"]) .intro .subtitle { color:var(--page-muted); }
+:global([data-page-background="paper"]) .discover { background:#203b2c; color:#f1e9dd; }
