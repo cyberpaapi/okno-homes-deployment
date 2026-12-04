@@ -558,6 +558,18 @@ function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug =
   const modelSelectionGroup = useId();
   const pendingLinkedSelection = useRef<{ slug: string; plan: string } | null>(null);
   const previousLinkedSelection = useRef({ slug: initialModelSlug, plan: initialPlanFilter, details: initialDetailsOpen, variant: initialVariantId });
+  const [historyRevision, setHistoryRevision] = useState(0);
+  useEffect(() => {
+    const resumeHistory = () => {
+      // Back/Forward supersedes a pending push, including a return to the URL
+      // whose props have not changed while the optimistic marker moved away.
+      pendingLinkedSelection.current = null;
+      previousLinkedSelection.current = { ...previousLinkedSelection.current, slug: "" };
+      setHistoryRevision(revision => revision + 1);
+    };
+    window.addEventListener("popstate", resumeHistory);
+    return () => window.removeEventListener("popstate", resumeHistory);
+  }, []);
   useEffect(() => {
     if (compactControls || !focusedPhonePicker.current) return;
     if (document.activeElement === document.body) {
@@ -974,7 +986,7 @@ function ModelExperience({ models, initialPlanFilter = "all", initialModelSlug =
       setLinkedVariantId(initialVariantId);
       setDetailsOpen(initialDetailsOpen);
     });
-  }, [initialModelSlug, initialPlanFilter, initialDetailsOpen, initialVariantId, activeSlug, modelRecords, scrollYProgress, progress, rotationProgress]);
+  }, [initialModelSlug, initialPlanFilter, initialDetailsOpen, initialVariantId, activeSlug, modelRecords, scrollYProgress, progress, rotationProgress, historyRevision]);
 
   const selectPlan = (filter: PlanFilter) => {
     if (filter === planFilter) return;
@@ -1637,13 +1649,13 @@ function DetailsLayer({
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, x: galleryDirection * 28, scale: photograph.portrait ? 1 : 1.015 }
+                  : { opacity: 0, x: galleryDirection * 28, scale: 1 }
               }
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, x: galleryDirection * -28, scale: 0.995 }
+                  : { opacity: 0, x: galleryDirection * -28, scale: 1 }
               }
               transition={{
                 duration: prefersReducedMotion ? 0.01 : 0.46,
@@ -1655,7 +1667,9 @@ function DetailsLayer({
                 alt={galleryImage.alt}
                 fill
                 sizes="(max-width: 760px) 100vw, 58vw"
+                unoptimized={galleryImage.src.startsWith("/models/")}
                 className={styles.detailImage}
+                data-model-gallery-image
                 data-portrait={photograph.portrait}
                 onLoad={photograph.onLoad}
               />

@@ -46,6 +46,32 @@ if (!forza || !kray || !tengo || !trib || !octapod) {
 const signatureModels = [forza, kray, gazePrototype, tengo, trib, octapod];
 
 describe("ForzaExperience", () => {
+  it("lets an actual history event interrupt a pending model selection", async () => {
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="forza" onSelectModel={vi.fn()} />);
+    const scrolling = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    const dock = screen.getByRole("group", { name: "Signature models" });
+    fireEvent.click(within(dock).getByRole("button", { name: "Kray" }));
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      view.rerender(<ForzaExperience models={signatureModels} initialModelSlug="tengo" initialPlanFilter="3-bhk" onSelectModel={vi.fn()} />);
+    });
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Tengo" })).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "3 BHK", exact: true })).toHaveAttribute("aria-pressed", "true");
+    expect(within(dock).getByRole("button", { name: "Tengo" })).toHaveAttribute("aria-pressed", "true");
+    scrolling.mockRestore();
+  });
+
+  it("returns to unchanged URL props when history cancels an optimistic selection", async () => {
+    const view = render(<ForzaExperience models={signatureModels} initialModelSlug="forza" onSelectModel={vi.fn()} />);
+    const scrolling = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    const dock = screen.getByRole("group", { name: "Signature models" });
+    fireEvent.click(within(dock).getByRole("button", { name: "Kray" }));
+    await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    await waitFor(() => expect(within(dock).getByRole("button", { name: "Forza" })).toHaveAttribute("aria-pressed", "true"));
+    expect(view.container.querySelector("[data-model-selection]")).toHaveAttribute("data-model-selection", "forza");
+    scrolling.mockRestore();
+  });
+
   it("reconciles open details from URL history while preserving in-panel variant choices", async () => {
     const view = render(<ForzaExperience models={signatureModels} initialModelSlug="tengo" initialDetailsOpen initialVariantId="3-bhk" />);
     const dock = screen.getByRole("group", { name: "Signature models", hidden: true });
