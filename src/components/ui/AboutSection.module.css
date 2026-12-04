@@ -282,3 +282,8 @@
 @media (min-width: 701px) {
   .heroTitle { font-size: min(var(--type-size-display, var(--okno-hero)), clamp(44px, 5vw, 72px)); }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .page { --about-ink:#203b2c; --about-muted:#4b6251; --about-sage:#42634b; --about-copper:#80583c; background:var(--page-paper); }
+:global([data-page-background="paper"]) .ambient { background:var(--page-paper); }
