@@ -257,3 +257,10 @@
 @media (max-height: 620px), (prefers-reduced-motion: reduce) {
   .trackViewport { display: block; height: auto; overflow: visible; }
 }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .section { color:var(--page-ink); }
+:global([data-page-background="paper"]) .intro > p { color:var(--page-muted); }
+:global([data-page-background="paper"]) .phaseSummary { color:var(--page-muted); }
+:global([data-page-background="paper"]) .days { color:var(--page-muted); }

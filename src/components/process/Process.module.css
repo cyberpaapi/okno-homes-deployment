@@ -396,3 +396,30 @@
    as the build-sequence bar, so it follows the visible bottom edge with it; with the
    browser bar showing, the bar had risen over the copy. */
 .storyCopy { translate: 0 var(--vv-lift); }
+
+
+/* Per-page Journal paper option; media frames retain their original treatment. */
+:global([data-page-background="paper"]) .processPage { --process-accent:#42634b; background:var(--page-paper); color:var(--page-ink); }
+:global([data-page-background="paper"]) .silkLayer { background:var(--page-paper); }
+
+/* Paper applies to the opening and detail canvas. Text composited over the
+   original films/photographs keeps its light media palette. */
+:global([data-page-background="paper"]) .heroSummary,
+:global([data-page-background="paper"]) .scrollCue { color:var(--page-muted); }
+:global([data-page-background="paper"]) .scrollCue > span { background:#42634b55; }
+:global([data-page-background="paper"]) .storyCopy,
+:global([data-page-background="paper"]) .reducedScene { --process-accent:#b9cbb8; color:#eef3ed; }
+:global([data-page-background="paper"]) .copyInner h2,
+:global([data-page-background="paper"]) .stageTitle,
+:global([data-page-background="paper"]) .reducedCopy h3 { color:#eef3ed; }
+:global([data-page-background="paper"]) .stageCopy,
+:global([data-page-background="paper"]) .reducedCopy > span { color:#e0e9e1; }
+:global([data-page-background="paper"]) .reducedSequence { background-color:var(--page-paper); background-image:var(--page-paper-fibre); }
+:global([data-page-background="paper"]) .mobileChapter > p:first-child { color:var(--page-muted); }
+
+:global([data-page-background="paper"]) .scrollCue :global([data-journey-loading]) > span { color:var(--page-muted); text-shadow:none; }
+:global([data-page-background="paper"]) .scrollCue progress { color:#42634b; background:#42634b33; }
+:global([data-page-background="paper"]) .scrollCue progress::-webkit-progress-bar { background:#42634b33; }
+:global([data-page-background="paper"]) .scrollCue progress::-webkit-progress-value { background:#42634b; }
+:global([data-page-background="paper"]) .scrollCue progress::-moz-progress-bar { background:#42634b; }
+:global([data-page-background="paper"]) .scrollCue button:focus-visible { outline-color:#365843; }
